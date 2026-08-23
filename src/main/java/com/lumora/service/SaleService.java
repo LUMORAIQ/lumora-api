@@ -6,7 +6,6 @@ import org.springframework.stereotype.Service;
 
 import java.util.List;
 import java.util.Optional;
-import java.util.UUID;
 
 @Service
 public class SaleService {
@@ -21,7 +20,7 @@ public class SaleService {
         return saleRepository.findAll();
     }
 
-    public Optional<Sale> findById(UUID id) {
+    public Optional<Sale> findById(Long id) {
         return saleRepository.findById(id);
     }
 
@@ -29,7 +28,7 @@ public class SaleService {
         return saleRepository.save(sale);
     }
 
-    public void deleteById(UUID id) {
+    public void deleteById(Long id) {
         saleRepository.deleteById(id);
     }
 }
