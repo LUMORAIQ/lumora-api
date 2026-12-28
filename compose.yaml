@@ -1,0 +1,40 @@
+services:
+  db:
+    image: postgres:17-alpine
+    environment:
+      POSTGRES_DB: lumora
+      POSTGRES_USER: lumora
+      POSTGRES_PASSWORD: ${LUMORA_DB_PASSWORD:?define LUMORA_DB_PASSWORD}
+    volumes:
+      - lumora_data:/var/lib/postgresql/data
+    healthcheck:
+      test: ["CMD-SHELL", "pg_isready -U lumora -d lumora"]
+      interval: 5s
+      timeout: 5s
+      retries: 20
+  api:
+    build: .
+    environment:
+      LUMORA_DB_URL: jdbc:postgresql://db:5432/lumora
+      LUMORA_DB_USER: lumora
+      LUMORA_DB_PASSWORD: ${LUMORA_DB_PASSWORD:?define LUMORA_DB_PASSWORD}
+      LUMORA_JWT_SECRET: ${LUMORA_JWT_SECRET:?define LUMORA_JWT_SECRET}
+      SPRING_PROFILES_ACTIVE: ${LUMORA_PROFILE:-}
+      LUMORA_BOOTSTRAP: ${LUMORA_BOOTSTRAP:-false}
+      LUMORA_COMPANY_NAME: ${LUMORA_COMPANY_NAME:-}
+      LUMORA_COMPANY_TAX_ID: ${LUMORA_COMPANY_TAX_ID:-}
+      LUMORA_ADMIN_EMAIL: ${LUMORA_ADMIN_EMAIL:-}
+      LUMORA_ADMIN_PASSWORD: ${LUMORA_ADMIN_PASSWORD:-}
+    depends_on:
+      db:
+        condition: service_healthy
+    ports:
+      - "127.0.0.1:8080:8080"
+  web:
+    build: ./frontend
+    depends_on:
+      - api
+    ports:
+      - "127.0.0.1:4200:80"
+volumes:
+  lumora_data:

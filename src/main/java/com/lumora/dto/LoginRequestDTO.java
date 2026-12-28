@@ -1,5 +1,7 @@
 package com.lumora.dto;
 
+import jakarta.validation.constraints.*;
+
 import lombok.Getter;
 import lombok.Setter;
 
@@ -7,6 +9,9 @@ import lombok.Setter;
 @Setter
 public class LoginRequestDTO {
 
-    private String email;
+    @NotBlank @Email private String email;
+
+    @NotBlank
+    @Size(max = 200)
     private String password;
 }

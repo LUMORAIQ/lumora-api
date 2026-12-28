@@ -1,5 +1,7 @@
 package com.lumora.dto;
 
+import jakarta.validation.constraints.*;
+
 import lombok.Getter;
 import lombok.Setter;
 
@@ -7,10 +9,13 @@ import lombok.Setter;
 @Setter
 public class InventoryRequestDTO {
 
-    private Integer quantity;
-    private Integer minimumStock;
-    private Integer maximumStock;
+    @NotNull @PositiveOrZero private Integer quantity;
+    @NotNull @PositiveOrZero private Integer minimumStock;
+    @NotNull @PositiveOrZero private Integer maximumStock;
+
+    @Size(max = 50)
     private String status;
-    private Long storeId;
-    private Long productId;
+
+    @NotNull @Positive private Long storeId;
+    @NotNull @Positive private Long productId;
 }

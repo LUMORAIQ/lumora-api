@@ -11,9 +11,22 @@ public class LoginResponseDTO {
     private String email;
     private String role;
 
-    public LoginResponseDTO(String token, String email, String role) {
+    private Long companyId;
+    private String firstName;
+    private String lastName;
+
+    public LoginResponseDTO(
+            String token,
+            String email,
+            String role,
+            Long companyId,
+            String firstName,
+            String lastName) {
         this.token = token;
         this.email = email;
         this.role = role;
+        this.companyId = companyId;
+        this.firstName = firstName;
+        this.lastName = lastName;
     }
 }

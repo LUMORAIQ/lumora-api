@@ -1,34 +1,44 @@
 package com.lumora.service;
 
 import com.lumora.entity.Department;
-import com.lumora.repository.DepartmentRepository;
+import com.lumora.repository.*;
+import com.lumora.security.TenantContext;
+
+import lombok.RequiredArgsConstructor;
+
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
 
 @Service
+@RequiredArgsConstructor
+@Transactional
 public class DepartmentService {
+    private final DepartmentRepository repository;
+    private final TenantContext tenant;
+    private final CompanyRepository companies;
 
-    private final DepartmentRepository departmentRepository;
-
-    public DepartmentService(DepartmentRepository departmentRepository) {
-        this.departmentRepository = departmentRepository;
-    }
-
+    @Transactional(readOnly = true)
     public List<Department> findAll() {
-        return departmentRepository.findAll();
+        return repository.findAllByCompany_Id(tenant.companyId());
     }
 
+    @Transactional(readOnly = true)
     public Optional<Department> findById(Long id) {
-        return departmentRepository.findById(id);
+        return repository.findByIdAndCompany_Id(id, tenant.companyId());
     }
 
-    public Department save(Department department) {
-        return departmentRepository.save(department);
+    public Department save(Department entity) {
+        if (entity.getId() != null && findById(entity.getId()).isEmpty())
+            throw TenantErrors.missing();
+        entity.setCompany(companies.findById(tenant.companyId()).orElseThrow());
+        return repository.save(entity);
     }
 
     public void deleteById(Long id) {
-        departmentRepository.deleteById(id);
+        if (findById(id).isEmpty()) throw TenantErrors.missing();
+        repository.deleteById(id);
     }
 }

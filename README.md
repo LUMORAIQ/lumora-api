@@ -1,91 +1,128 @@
-# LUMORA API
+# LUMORA · Decision Intelligence
 
+![Java 21](https://img.shields.io/badge/Java-21-ED8B00?logo=openjdk)
+![Spring Boot](https://img.shields.io/badge/Spring_Boot-4.1-6DB33F?logo=springboot)
+![Angular](https://img.shields.io/badge/Angular-22-DD0031?logo=angular)
+![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-336791?logo=postgresql)
 
-> 🚧 Currently under active development
+LUMORA is a multi-tenant retail decision-intelligence portfolio application by **Sonia Francella Rojas Castillo**. It connects a real Angular 22 web client to a Java 21 / Spring Boot 4.1 REST API. See [lumora-docs](https://github.com/LUMORAIQ/lumora-docs) for the architecture and product concept.
 
-Backend service for **LUMORA**, an AI-Powered Decision Intelligence Platform.
+## Run the local demo (no PostgreSQL required)
 
-LUMORA is a SaaS application that transforms business data into actionable insights through analytics and artificial intelligence.
+Prerequisites: JDK **21**, Node **24.15+** (24.x), npm, internet for initial dependency setup.
 
-> Enterprise SaaS Backend built with Spring Boot.
----
+Open two terminals in the repository.
 
-## Tech Stack
+**Terminal 1 (API)**
 
-- Java 21
-- Spring Boot
-- Spring Data JPA
-- Hibernate
-- PostgreSQL
-- Maven
+Windows PowerShell:
 
----
-
-## Project Structure
-
-```text
-src/main/java/com/lumora
-
-controller   - REST API endpoints
-service      - Business logic
-repository   - Data access layer
-entity       - JPA entities
-dto          - Data Transfer Objects
-config       - Application configuration
-exception    - Global exception handling
+```powershell
+.\mvnw.cmd spring-boot:run "-Dspring-boot.run.profiles=demo"
 ```
 
----
-
-## Architecture
-
-```text
-Controller
-    │
-    ▼
-Service
-    │
-    ▼
-Repository
-    │
-    ▼
-PostgreSQL
-```
-
----
-
-## Current Status
-
-✅ Project structure
-
-✅ Database connection
-
-✅ JPA entities
-
-✅ Entity relationships
-
-✅ Spring Data JPA repositories
-
-✅ Service layer
-
-⬜ REST API
-
-⬜ Swagger / OpenAPI
-
-⬜ Security (JWT)
-
----
-
-## Run
+Linux/macOS:
 
 ```bash
-mvn spring-boot:run
+bash mvnw spring-boot:run -Dspring-boot.run.profiles=demo
 ```
 
----
+**Terminal 2 (Angular)**
+
+```bash
+cd frontend
+npm ci
+npm start
+```
+
+Open <http://localhost:4200>. The Angular dev server proxies API requests to port 8080. There are no separate external services or paid API calls.
+
+Demo credentials (fictional data, explicit demo profile **only**):
+
+| Email | Password | Access |
+|---|---|---|
+| demo@lumora.local | LumoraDemo2026! | Company administrator |
+| viewer@lumora.local | LumoraDemo2026! | Read-only executive |
+| other@lumora.local | LumoraDemo2026! | Separate tenant |
+
+The H2 demo is reset whenever the API restarts. It contains four stores, 12 products, current stock snapshots, 60 days of synthetic sales and monthly revenue targets. The other tenant is intentionally empty.
+
+Swagger: <http://localhost:8080/swagger-ui/index.html>. REST schema: <http://localhost:8080/v3/api-docs>. Health: <http://localhost:8080/actuator/health>. Login via /api/auth/login; authorize Swagger with the returned JWT.
+
+## Optional single-JAR demo
+
+Build the Angular production bundle first, then package it with the API:
+
+```bash
+cd frontend
+npm ci
+npm run build
+cd ..
+bash mvnw -Pstandalone clean package -DskipTests
+java -jar target/lumora-api-0.0.1-SNAPSHOT.jar --spring.profiles.active=demo
+```
+
+Open <http://127.0.0.1:8080>. This executable contains both the Angular interface and API; the demo runs locally with H2 only. The profile binds to loopback and resets data on restart. On Windows use mvnw.cmd instead of bash mvnw.
+
+## PostgreSQL and Docker (local)
+
+1. Copy .env.example to .env; replace the database password and JWT secret with strong random values (JWT secret >=32 UTF-8 bytes).
+2. Keep LUMORA_PROFILE=demo-postgres **only for a local fictional demonstration**.
+3. Run `docker compose up --build` and open <http://localhost:4200>.
+4. Data persists in the PostgreSQL volume. Stop with `docker compose down` (do not add -v unless you intend to delete data).
+
+For IntelliJ + an existing PostgreSQL server, create a **new development database**, use a non-superuser database role, set LUMORA_DB_URL, LUMORA_DB_USER, LUMORA_DB_PASSWORD, LUMORA_JWT_SECRET as environment variables, and optionally select demo-postgres. A migration of legacy data is not automatic: see [MIGRATION.md](MIGRATION.md).
+
+For non-demo provisioning on a new database, leave LUMORA_PROFILE empty and enable LUMORA_BOOTSTRAP=true with LUMORA_COMPANY_NAME, LUMORA_COMPANY_TAX_ID, LUMORA_ADMIN_EMAIL and a strong LUMORA_ADMIN_PASSWORD (12 characters minimum). Create one tenant per explicit launch; unset bootstrap and credentials after success. No public sign-up.
+
+## Repository structure
+
+```text
+lumora-api/
+├── src/main/java/com/lumora/
+│   ├── config/       # Application configuration and demo data
+│   ├── controller/   # REST endpoints, errors and SPA entry
+│   ├── dto/          # API contracts
+│   ├── entity/       # JPA entities
+│   ├── repository/   # Persistence
+│   ├── security/     # JWT and authorization
+│   └── service/      # Business rules and analytics
+├── src/main/resources/
+├── src/test/
+├── frontend/
+│   └── src/app/
+│       ├── core/     # API client and auth
+│       ├── layout/   # Navigation and application shell
+│       ├── features/ # Auth, dashboard, records, sales, targets
+│       ├── app.ts
+│       └── routes.ts
+└── .github/workflows/
+```
+
+Project-level architectural and product documentation remains in the separate [lumora-docs](https://github.com/LUMORAIQ/lumora-docs) repository. Generated dependencies, build output and local secrets are not versioned.
+
+## Features
+- Dashboard: date/store filters, revenue, transaction count, average ticket, low/excess stock, period-over-period comparison, store ranking, monthly revenue goal, rule-based executive summary; export CSV and printable report.
+- Sales: transactional header + line item editing, server-calculated totals, CSV import (all-or-nothing, max 500 rows; each row is one transaction), export.
+- Stores, suppliers, products, inventory, departments, company profile and user CRUD with role-aware UI. Platform roles are read-only; company provisioning/deletion is operator-controlled.
+- Tenant scoping is based on the authenticated database account, not a client-supplied company identifier. Roles ADMIN, MANAGER, VIEWER; admin user management, managers operation edits, viewers read-only.
+- Responsive standalone Angular, JWT bearer interceptor, route guard, reactive forms, real API errors and pagination in the interface.
+- OpenAPI/Swagger, PostgreSQL, Maven / JUnit integration tests, Vitest CSV tests, Docker Compose and CI workflow.
+
+## Important boundaries
+This is a portfolio MVP for retail decision intelligence, not a production POS or general accounting/ERP system. Monetary display is EUR; sales are gross revenue including tax (not margin), and inventory is loaded as independent snapshots, not decremented by imported historical transactions. Goals are company-level monthly revenue targets. Rule-based findings are explicitly **not generative AI**. HR, shrinkage, cost/margin analysis, ETL integrations, predictive AI, production observability and cloud hosting remain future modules. Production requires TLS, migrations reviewed against actual databases, backup/restore, rate limiting, audit logging, stronger session management and security review. Do not expose demo accounts on public infrastructure.
+
+## Tests
+
+```bash
+bash mvnw test
+cd frontend
+npm ci
+npm test
+npm run build
+```
 
 ## Author
 
-**Sonia Francella Rojas Castillo**
-
-Founder of **LUMORAIQ**
+**Sonia Francella Rojas Castillo** · LUMORAIQ
+From business analytics to Java full-stack engineering.

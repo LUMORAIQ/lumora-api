@@ -1,6 +1,7 @@
 package com.lumora.entity;
 
 import jakarta.persistence.*;
+
 import lombok.Getter;
 import lombok.Setter;
 
@@ -32,6 +33,10 @@ public class Department {
 
     @Column(nullable = false)
     private LocalDateTime createdAt;
+
+    @ManyToOne
+    @JoinColumn(name = "company_id")
+    private Company company;
 
     @OneToMany(mappedBy = "department")
     private List<User> users = new ArrayList<>();

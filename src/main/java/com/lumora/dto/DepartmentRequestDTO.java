@@ -1,5 +1,7 @@
 package com.lumora.dto;
 
+import jakarta.validation.constraints.*;
+
 import lombok.Getter;
 import lombok.Setter;
 
@@ -7,8 +9,15 @@ import lombok.Setter;
 @Setter
 public class DepartmentRequestDTO {
 
+    @NotBlank
+    @Size(max = 100)
     private String name;
+
+    @Size(max = 255)
     private String description;
+
+    @Size(max = 50)
     private String costCenter;
-    private Boolean active;
+
+    @NotNull private Boolean active;
 }

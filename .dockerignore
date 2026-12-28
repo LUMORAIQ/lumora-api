@@ -1,0 +1,6 @@
+.git
+target
+frontend
+.env
+.env.*
+*.log

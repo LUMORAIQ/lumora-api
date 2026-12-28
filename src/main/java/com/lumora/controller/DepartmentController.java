@@ -4,6 +4,7 @@ import com.lumora.dto.DepartmentRequestDTO;
 import com.lumora.dto.DepartmentResponseDTO;
 import com.lumora.entity.Department;
 import com.lumora.service.DepartmentService;
+
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -22,24 +23,23 @@ public class DepartmentController {
 
     @GetMapping
     public ResponseEntity<List<DepartmentResponseDTO>> findAll() {
-        List<DepartmentResponseDTO> response = departmentService.findAll()
-                .stream()
-                .map(this::toResponseDTO)
-                .toList();
+        List<DepartmentResponseDTO> response =
+                departmentService.findAll().stream().map(this::toResponseDTO).toList();
 
         return ResponseEntity.ok(response);
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<DepartmentResponseDTO> findById(@PathVariable Long id) {
-        return departmentService.findById(id)
+        return departmentService
+                .findById(id)
                 .map(department -> ResponseEntity.ok(toResponseDTO(department)))
                 .orElse(ResponseEntity.notFound().build());
     }
 
     @PostMapping
     public ResponseEntity<DepartmentResponseDTO> create(
-            @RequestBody DepartmentRequestDTO request) {
+            @jakarta.validation.Valid @RequestBody DepartmentRequestDTO request) {
 
         Department department = new Department();
 
@@ -49,39 +49,39 @@ public class DepartmentController {
         department.setActive(request.getActive());
         department.setCreatedAt(LocalDateTime.now());
 
-        return ResponseEntity.ok(
-                toResponseDTO(departmentService.save(department))
-        );
+        return ResponseEntity.ok(toResponseDTO(departmentService.save(department)));
     }
 
     @PutMapping("/{id}")
     public ResponseEntity<DepartmentResponseDTO> update(
             @PathVariable Long id,
-            @RequestBody DepartmentRequestDTO request) {
+            @jakarta.validation.Valid @RequestBody DepartmentRequestDTO request) {
 
-        return departmentService.findById(id)
-                .map(department -> {
+        return departmentService
+                .findById(id)
+                .map(
+                        department -> {
+                            department.setName(request.getName());
+                            department.setDescription(request.getDescription());
+                            department.setCostCenter(request.getCostCenter());
+                            department.setActive(request.getActive());
 
-                    department.setName(request.getName());
-                    department.setDescription(request.getDescription());
-                    department.setCostCenter(request.getCostCenter());
-                    department.setActive(request.getActive());
-
-                    return ResponseEntity.ok(
-                            toResponseDTO(departmentService.save(department))
-                    );
-                })
+                            return ResponseEntity.ok(
+                                    toResponseDTO(departmentService.save(department)));
+                        })
                 .orElse(ResponseEntity.notFound().build());
     }
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
 
-        return departmentService.findById(id)
-                .map(department -> {
-                    departmentService.deleteById(id);
-                    return ResponseEntity.noContent().<Void>build();
-                })
+        return departmentService
+                .findById(id)
+                .map(
+                        department -> {
+                            departmentService.deleteById(id);
+                            return ResponseEntity.noContent().<Void>build();
+                        })
                 .orElse(ResponseEntity.notFound().build());
     }
 
