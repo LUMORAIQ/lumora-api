@@ -23,6 +23,7 @@ export const routes: Routes = [
         component: Records,
         data: { resource: "inventory" },
       },
+      { path: "movements", component: Records, data: { resource: "inventory/movements" } },
       { path: "products", component: Records, data: { resource: "products" } },
       { path: "stores", component: Records, data: { resource: "stores" } },
       {

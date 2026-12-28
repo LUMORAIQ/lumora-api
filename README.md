@@ -42,6 +42,7 @@ Demo credentials (fictional data, explicit demo profile **only**):
 | Email | Password | Access |
 |---|---|---|
 | demo@lumora.local | LumoraDemo2026! | Company administrator |
+| manager@lumora.local | LumoraDemo2026! | Operations manager |
 | viewer@lumora.local | LumoraDemo2026! | Read-only executive |
 | other@lumora.local | LumoraDemo2026! | Separate tenant |
 
@@ -104,7 +105,8 @@ Project-level architectural and product documentation remains in the separate [l
 ## Features
 - Dashboard: date/store filters, revenue, transaction count, average ticket, low/excess stock, period-over-period comparison, store ranking, monthly revenue goal, rule-based executive summary; export CSV and printable report.
 - Sales: transactional header + line item editing, server-calculated totals, CSV import (all-or-nothing, max 500 rows; each row is one transaction), export.
-- Stores, suppliers, products, inventory, departments, company profile and user CRUD with role-aware UI. Platform roles are read-only; company provisioning/deletion is operator-controlled.
+- Stores, suppliers, categorized products, inventory, departments, company profile and user CRUD with role-aware UI. Platform roles are read-only; company provisioning/deletion is operator-controlled.
+- Inventory adjustments record opening, entry, exit and closure events, before/after quantities, reason and actor. The history is read-only and tenant-scoped; sales history remains independent from inventory snapshots.
 - Tenant scoping is based on the authenticated database account, not a client-supplied company identifier. Roles ADMIN, MANAGER, VIEWER; admin user management, managers operation edits, viewers read-only.
 - Responsive standalone Angular, JWT bearer interceptor, route guard, reactive forms, real API errors and pagination in the interface.
 - OpenAPI/Swagger, PostgreSQL, Maven / JUnit integration tests, Vitest CSV tests, Docker Compose and CI workflow.

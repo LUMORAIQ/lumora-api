@@ -106,6 +106,7 @@ export const configs: Record<string, Config> = {
     fields: [
       field("sku", "SKU", true, 50),
       field("name", "Nombre"),
+      field("category", "Categoría", false, 100),
       field("description", "Descripción", false, 500),
       {
         key: "unitPrice",
@@ -127,7 +128,7 @@ export const configs: Record<string, Config> = {
         required: true,
       },
     ],
-    columns: ["sku", "name", "supplierId", "unitPrice", "status"],
+    columns: ["sku", "name", "category", "supplierId", "unitPrice", "status"],
   },
   inventory: {
     title: "Inventario",
@@ -140,6 +141,7 @@ export const configs: Record<string, Config> = {
       qty("quantity", "Stock actual"),
       qty("minimumStock", "Stock mínimo"),
       qty("maximumStock", "Stock máximo"),
+      field("reason", "Motivo del ajuste (opcional)", false, 250),
     ],
     columns: [
       "storeId",
@@ -149,6 +151,24 @@ export const configs: Record<string, Config> = {
       "maximumStock",
       "status",
     ],
+  },
+  "inventory/movements": {
+    title: "Movimientos de inventario",
+    singular: "movimiento",
+    description: "Historial de entradas, salidas, saldos iniciales y bajas de existencias.",
+    fields: [
+      field("occurredAt", "Fecha"),
+      field("store", "Tienda"),
+      field("product", "Producto"),
+      field("movementType", "Tipo"),
+      field("previousQuantity", "Anterior"),
+      field("currentQuantity", "Actual"),
+      field("delta", "Variación"),
+      field("reason", "Motivo"),
+      field("actor", "Usuario"),
+    ],
+    columns: ["occurredAt", "store", "product", "movementType", "previousQuantity", "currentQuantity", "delta", "reason"],
+    readonly: true,
   },
   companies: {
     title: "Empresa",
@@ -424,7 +444,7 @@ export const configs: Record<string, Config> = {
           <form [formGroup]="form" (ngSubmit)="save()">
             <div class="form-grid">
               @for (f of config().fields; track f.key) {
-                @if (!(f.type === "password" && readOnly())) {
+                @if (!((f.type === "password" || (resource() === "inventory" && f.key === "reason")) && readOnly())) {
                   <label [for]="f.key"
                     >{{ f.label }}
                     @if (f.required) {
@@ -630,6 +650,9 @@ export class Records implements OnInit, OnDestroy {
         this.options()[f.relation]?.find((x) => x.id === value)?.name ?? value,
       );
     if (key === "unitPrice") return euro(Number(value));
+    if (key === "occurredAt") return new Date(String(value)).toLocaleString("es-ES", { dateStyle: "short", timeStyle: "short" });
+    if (key === "movementType") return ({ OPENING: "Saldo inicial", IN: "Entrada", OUT: "Salida", CLOSED: "Baja" } as Record<string, string>)[String(value)] ?? String(value);
+    if (key === "delta") return Number(value) > 0 ? "+" + value : String(value);
     if (key === "active") return value ? "Activo" : "Inactivo";
     if (key === "status")
       return (
@@ -670,8 +693,7 @@ export class Records implements OnInit, OnDestroy {
       if (f.max) validators.push(Validators.maxLength(f.max));
       if (f.minimum !== undefined) validators.push(Validators.min(f.minimum));
       if (f.type === "email") validators.push(Validators.email);
-      if (f.type === "password" && !row)
-        validators.push(Validators.minLength(10));
+      if (f.type === "password") validators.push(Validators.minLength(12));
       const initial =
         f.type === "password"
           ? ""
@@ -686,7 +708,7 @@ export class Records implements OnInit, OnDestroy {
                     ? (f.choices?.[0][0] ?? "")
                     : ""));
       controls[f.key] = new FormControl(
-        { value: initial, disabled: readOnly },
+        { value: initial, disabled: readOnly || (this.resource() === "inventory" && !!row && ["storeId", "productId"].includes(f.key)) },
         validators,
       );
     }
@@ -731,7 +753,7 @@ export class Records implements OnInit, OnDestroy {
     }
   }
   exportData() {
-    exportCsv("lumora-" + this.resource(), [
+    exportCsv("lumora-" + this.resource().replaceAll("/", "-"), [
       ["ID", ...this.config().columns.map((c) => this.label(c))],
       ...this.filtered().map((row) => [
         row.id,

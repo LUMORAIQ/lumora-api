@@ -66,11 +66,11 @@ public class UserController {
         u.setEmail(r.getEmail().strip().toLowerCase(java.util.Locale.ROOT));
         u.setActive(r.getActive());
         if (r.getPassword() != null && !r.getPassword().isBlank()) {
-            if (r.getPassword().length() < 10
+            if (r.getPassword().length() < 12
                     || r.getPassword().getBytes(java.nio.charset.StandardCharsets.UTF_8).length
                             > 72)
                 throw TenantErrors.invalid(
-                        "Password must have at least 10 characters and at most 72 UTF-8 bytes");
+                        "Password must have at least 12 characters and at most 72 UTF-8 bytes");
             u.setPasswordHash(encoder.encode(r.getPassword()));
         } else if (u.getId() == null) throw TenantErrors.invalid("Password required");
         Company c = new Company();

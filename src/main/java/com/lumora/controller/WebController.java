@@ -14,6 +14,7 @@ public class WebController {
         "/sales",
         "/products",
         "/inventory",
+        "/movements",
         "/stores",
         "/suppliers",
         "/companies",

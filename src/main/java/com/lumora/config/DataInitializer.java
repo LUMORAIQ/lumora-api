@@ -47,6 +47,7 @@ class SeedService {
     private final SupplierRepository suppliers;
     private final ProductRepository products;
     private final InventoryRepository inventory;
+    private final InventoryMovementRepository movements;
     private final SaleRepository sales;
     private final KpiTargetRepository targets;
     private final PasswordEncoder encoder;
@@ -123,6 +124,7 @@ class SeedService {
         Company c = company("Costa Norte Retail", "DEMO-LUMORA");
         Department d = department(c);
         user(c, d, role("ADMIN"), "demo@lumora.local", "LumoraDemo2026!", "Alex");
+        user(c, d, role("MANAGER"), "manager@lumora.local", "LumoraDemo2026!", "Dani");
         user(c, d, role("VIEWER"), "viewer@lumora.local", "LumoraDemo2026!", "Mar");
         Company other = company("Otra organización de prueba", "DEMO-OTHER");
         user(
@@ -169,6 +171,22 @@ class SeedService {
         for (int i = 0; i < names.length; i++) {
             Product product = new Product();
             product.setName(names[i]);
+            product.setCategory(
+                    new String[] {
+                                "Bebidas",
+                                "Despensa",
+                                "Panadería",
+                                "Desayuno",
+                                "Bebidas",
+                                "Dulces",
+                                "Despensa",
+                                "Desayuno",
+                                "Desayuno",
+                                "Bebidas",
+                                "Despensa",
+                                "Despensa"
+                            }
+                            [i]);
             product.setSku("CN-" + (100 + i));
             product.setUnitPrice(BigDecimal.valueOf(3.50 + i * 1.25));
             product.setStatus("ACTIVE");
@@ -190,6 +208,14 @@ class SeedService {
                 i.setStatus(quantity < 25 ? "LOW" : quantity > 120 ? "EXCESS" : "OK");
                 i.setUpdatedAt(LocalDateTime.now());
                 inventory.save(i);
+                movements.save(
+                        InventoryMovement.record(
+                                i,
+                                0,
+                                quantity,
+                                "OPENING",
+                                "Saldo inicial (demostración)",
+                                "Sistema"));
             }
         LocalDate today = LocalDate.now();
         for (int day = 59; day >= 0; day--)

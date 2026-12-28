@@ -31,6 +31,9 @@ public class Product {
     @Column(length = 500)
     private String description;
 
+    @Column(length = 100)
+    private String category;
+
     @Column(nullable = false)
     private BigDecimal unitPrice;
 

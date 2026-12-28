@@ -8,6 +8,7 @@ Model changes:
 - Department gains company_id. Existing department rows with no company are intentionally not visible to any tenant. Assign a company only after reviewing user ownership; split shared departments per company first, update users, then enforce NOT NULL.
 - Product SKU uniqueness is company-scoped for fresh installations. An existing global unique constraint can remain when Hibernate updates the schema. Review and remove only the old global constraint once company+SKU uniqueness is confirmed.
 - Inventory enforces a unique store+product pair for fresh installs. Resolve duplicates and inconsistent cross-company relations before migration.
+- Product gains an optional category; existing rows remain valid. InventoryMovement adds an append-only, tenant-scoped stock movement ledger; existing balances are not retroactively reconstructed. Historical movements preserve snapshot labels even when a product or stock row is removed.
 - KpiTarget adds a unique company+period record.
 - Sale create/update now takes saleDate, saleType, paymentMethod, storeId and items (productId, quantity, unitPrice, discount, tax). The API calculates subtotal, tax and total. Direct SaleItem mutation is no longer exposed.
 - Company creation/deletion and role mutations are not exposed to tenants. Operator provisioning is explicit.

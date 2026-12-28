@@ -119,6 +119,7 @@ export class Shell implements OnInit {
       links: [
         { path: "/sales", label: "Ventas", icon: "↗" },
         { path: "/inventory", label: "Inventario", icon: "▥" },
+        { path: "/movements", label: "Movimientos", icon: "⇄" },
         { path: "/products", label: "Productos", icon: "◇" },
         { path: "/stores", label: "Tiendas", icon: "⌂" },
         { path: "/suppliers", label: "Proveedores", icon: "▱" },

@@ -16,6 +16,9 @@ public class InventoryRequestDTO {
     @Size(max = 50)
     private String status;
 
+    @Size(max = 250)
+    private String reason;
+
     @NotNull @Positive private Long storeId;
     @NotNull @Positive private Long productId;
 }

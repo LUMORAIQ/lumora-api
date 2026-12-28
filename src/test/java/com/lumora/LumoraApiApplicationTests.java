@@ -200,5 +200,83 @@ class LumoraApiApplicationTests {
                                 stock.replace("\"maximumStock\":30", "\"maximumStock\":3"))
                         .statusCode());
         assertEquals(409, send("POST", "/inventory", token, stock).statusCode());
+        var movements = read(send("GET", "/inventory/movements", token, null));
+        assertEquals(inventoryId, movements.get(0).get("inventoryId").asLong());
+        assertEquals(5, movements.get(0).get("currentQuantity").asInt());
+        assertEquals(5 - row.get("quantity").asInt(), movements.get(0).get("delta").asInt());
+        String otherToken = login("other@lumora.local").get("token").asText();
+        assertEquals(0, read(send("GET", "/inventory/movements", otherToken, null)).size());
+        String reader = login("viewer@lumora.local").get("token").asText();
+        assertTrue(read(send("GET", "/inventory/movements", reader, null)).size() > 0);
+        assertEquals(403, send("PUT", "/inventory/" + inventoryId, reader, stock).statusCode());
+        assertEquals(
+                400,
+                send(
+                                "PUT",
+                                "/inventory/" + inventoryId,
+                                token,
+                                stock.replace(
+                                        "\"productId\":" + row.get("productId").asLong(),
+                                        "\"productId\":99999"))
+                        .statusCode());
+    }
+
+    @Test
+    void managerCatalogAndStockLifecycle() throws Exception {
+        var manager = login("manager@lumora.local");
+        String token = manager.get("token").asText();
+        long company = manager.get("companyId").asLong();
+        assertEquals(403, send("GET", "/users", token, null).statusCode());
+        long supplier = read(send("GET", "/suppliers", token, null)).get(0).get("id").asLong();
+        long store = read(send("GET", "/stores", token, null)).get(0).get("id").asLong();
+        String productInput =
+                """
+                {"sku":"QA-FINAL","name":"Artículo QA","category":"Pruebas","unitPrice":3.50,"status":"ACTIVE","companyId":%d,"supplierId":%d}
+                """
+                        .formatted(company, supplier);
+        var product = read(send("POST", "/products", token, productInput));
+        long productId = product.get("id").asLong();
+        assertEquals("Pruebas", product.get("category").asText());
+        var changed =
+                read(
+                        send(
+                                "PUT",
+                                "/products/" + productId,
+                                token,
+                                productInput.replace("Pruebas", "Alimentación")));
+        assertEquals("Alimentación", changed.get("category").asText());
+        String input =
+                """
+                {"quantity":20,"minimumStock":5,"maximumStock":100,"storeId":%d,"productId":%d,"reason":"Recepción inicial"}
+                """
+                        .formatted(store, productId);
+        long id = read(send("POST", "/inventory", token, input)).get("id").asLong();
+        assertEquals(
+                "OPENING",
+                read(send("GET", "/inventory/movements", token, null))
+                        .get(0)
+                        .get("movementType")
+                        .asText());
+        assertEquals(
+                200,
+                send(
+                                "PUT",
+                                "/inventory/" + id,
+                                token,
+                                input.replace("\"quantity\":20", "\"quantity\":30")
+                                        .replace("Recepción inicial", "Reposición"))
+                        .statusCode());
+        var event = read(send("GET", "/inventory/movements", token, null)).get(0);
+        assertEquals("IN", event.get("movementType").asText());
+        assertEquals(10, event.get("delta").asInt());
+        assertEquals("Reposición", event.get("reason").asText());
+        assertEquals(204, send("DELETE", "/inventory/" + id, token, null).statusCode());
+        assertEquals(
+                "CLOSED",
+                read(send("GET", "/inventory/movements", token, null))
+                        .get(0)
+                        .get("movementType")
+                        .asText());
+        assertEquals(204, send("DELETE", "/products/" + productId, token, null).statusCode());
     }
 }

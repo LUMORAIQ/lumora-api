@@ -22,6 +22,9 @@ public class ProductRequestDTO {
     @Size(max = 500)
     private String description;
 
+    @Size(max = 100)
+    private String category;
+
     @NotNull @PositiveOrZero private BigDecimal unitPrice;
 
     @NotBlank

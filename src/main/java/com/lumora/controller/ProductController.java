@@ -48,6 +48,10 @@ public class ProductController {
         product.setSku(request.getSku());
         product.setName(request.getName());
         product.setDescription(request.getDescription());
+        product.setCategory(
+                request.getCategory() == null || request.getCategory().isBlank()
+                        ? null
+                        : request.getCategory().strip());
         product.setUnitPrice(request.getUnitPrice());
         product.setStatus(request.getStatus());
         product.setCreatedAt(LocalDateTime.now());
@@ -75,6 +79,10 @@ public class ProductController {
                             product.setSku(request.getSku());
                             product.setName(request.getName());
                             product.setDescription(request.getDescription());
+                            product.setCategory(
+                                    request.getCategory() == null || request.getCategory().isBlank()
+                                            ? null
+                                            : request.getCategory().strip());
                             product.setUnitPrice(request.getUnitPrice());
                             product.setStatus(request.getStatus());
 
@@ -111,6 +119,7 @@ public class ProductController {
         response.setSku(product.getSku());
         response.setName(product.getName());
         response.setDescription(product.getDescription());
+        response.setCategory(product.getCategory());
         response.setUnitPrice(product.getUnitPrice());
         response.setStatus(product.getStatus());
         response.setCreatedAt(product.getCreatedAt());

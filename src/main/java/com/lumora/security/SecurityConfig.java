@@ -39,6 +39,7 @@ public class SecurityConfig {
                                                 "/sales",
                                                 "/products",
                                                 "/inventory",
+                                                "/movements",
                                                 "/stores",
                                                 "/suppliers",
                                                 "/companies",
