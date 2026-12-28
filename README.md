@@ -7,6 +7,31 @@
 
 LUMORA is a multi-tenant retail decision-intelligence portfolio application by **Sonia Francella Rojas Castillo**. It connects a real Angular 22 web client to a Java 21 / Spring Boot 4.1 REST API. See [lumora-docs](https://github.com/LUMORAIQ/lumora-docs) for the architecture and product concept.
 
+<p align="center">
+  <img src="docs/media/screenshots/02-dashboard.jpg" alt="LUMORA IQ · Retail decision intelligence — actual executive dashboard" width="100%">
+</p>
+
+<p align="center">
+  <a href="docs/media/README.md">Explore the application gallery</a> ·
+  <a href="#run-the-local-demo-no-postgresql-required">Run the demo</a> ·
+  <a href="https://github.com/LUMORAIQ/lumora-docs">Architecture &amp; product docs</a> ·
+  <a href="https://github.com/LUMORAIQ/lumora-api/actions/workflows/ci.yml">Continuous integration</a>
+</p>
+
+## Product tour
+
+| Executive reporting | Sales operations |
+|:---:|:---:|
+| [![Executive report](docs/media/screenshots/03-executive-report.jpg)](docs/media/screenshots/03-executive-report.jpg) | [![Sales workspace](docs/media/screenshots/04-sales.jpg)](docs/media/screenshots/04-sales.jpg) |
+| **Inventory intelligence** | **Stock movement history** |
+| [![Inventory workspace](docs/media/screenshots/05-inventory.jpg)](docs/media/screenshots/05-inventory.jpg) | [![Stock movement ledger](docs/media/screenshots/06-stock-movements.jpg)](docs/media/screenshots/06-stock-movements.jpg) |
+
+<p align="center">
+  <a href="docs/media/portfolio/06-responsive-workspace.jpg"><img src="docs/media/portfolio/06-responsive-workspace.jpg" alt="LUMORA IQ responsive desktop and mobile experience" width="80%"></a>
+</p>
+
+All application screenshots are genuine captures of the locally running project with fictional demonstration data. The separate portfolio images use the same captures in sober corporate presentation cards; they are not mockups of unimplemented features. [View all nine screenshots and six presentation images](docs/media/README.md).
+
 ## Run the local demo (no PostgreSQL required)
 
 Prerequisites: JDK **21**, Node **24.15+** (24.x), npm, internet for initial dependency setup.
