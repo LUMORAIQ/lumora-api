@@ -1,103 +1,101 @@
 package com.lumora.controller;
 
-import com.lumora.dto.UserRequestDTO;
-import com.lumora.dto.UserResponseDTO;
-import com.lumora.entity.User;
-import com.lumora.service.UserService;
-import org.springframework.http.ResponseEntity;
+import com.lumora.dto.*;
+import com.lumora.entity.*;
+import com.lumora.security.TenantContext;
+import com.lumora.service.*;
+
+import jakarta.validation.Valid;
+
+import lombok.RequiredArgsConstructor;
+
+import org.springframework.http.*;
+import org.springframework.security.crypto.password.PasswordEncoder;
 import org.springframework.web.bind.annotation.*;
 
+import java.time.LocalDateTime;
 import java.util.List;
 
 @RestController
 @RequestMapping("/api/users")
+@RequiredArgsConstructor
 public class UserController {
-
     private final UserService userService;
-
-    public UserController(UserService userService) {
-        this.userService = userService;
-    }
+    private final TenantContext tenant;
+    private final PasswordEncoder encoder;
 
     @GetMapping
-    public ResponseEntity<List<UserResponseDTO>> findAll() {
-        List<UserResponseDTO> users = userService.findAll()
-                .stream()
-                .map(this::toResponseDTO)
-                .toList();
-
-        return ResponseEntity.ok(users);
+    public List<UserResponseDTO> findAll() {
+        return userService.findAll().stream().map(this::dto).toList();
     }
 
     @GetMapping("/{id}")
-    public ResponseEntity<UserResponseDTO> findById(@PathVariable Long id) {
-        return userService.findById(id)
-                .map(this::toResponseDTO)
-                .map(ResponseEntity::ok)
-                .orElse(ResponseEntity.notFound().build());
+    public UserResponseDTO findById(@PathVariable Long id) {
+        return dto(userService.findById(id).orElseThrow(TenantErrors::missing));
     }
 
     @PostMapping
-    public ResponseEntity<UserResponseDTO> create(@RequestBody UserRequestDTO request) {
-
+    @ResponseStatus(HttpStatus.CREATED)
+    public UserResponseDTO create(@Valid @RequestBody UserRequestDTO request) {
         User user = new User();
-
-        user.setFirstName(request.getFirstName());
-        user.setLastName(request.getLastName());
-        user.setEmail(request.getEmail());
-        user.setActive(request.getActive());
-
-        // La contraseña se gestionará mediante Security.
-        // No se guarda directamente como passwordHash desde el DTO.
-
-        User savedUser = userService.save(user);
-
-        return ResponseEntity.ok(toResponseDTO(savedUser));
+        user.setCreatedAt(LocalDateTime.now());
+        return dto(save(user, request));
     }
 
     @PutMapping("/{id}")
-    public ResponseEntity<UserResponseDTO> update(
-            @PathVariable Long id,
-            @RequestBody UserRequestDTO request) {
-
-        return userService.findById(id)
-                .map(user -> {
-
-                    user.setFirstName(request.getFirstName());
-                    user.setLastName(request.getLastName());
-                    user.setEmail(request.getEmail());
-                    user.setActive(request.getActive());
-
-                    return ResponseEntity.ok(
-                            toResponseDTO(userService.save(user))
-                    );
-                })
-                .orElse(ResponseEntity.notFound().build());
+    public UserResponseDTO update(
+            @PathVariable Long id, @Valid @RequestBody UserRequestDTO request) {
+        return dto(save(userService.findById(id).orElseThrow(TenantErrors::missing), request));
     }
 
     @DeleteMapping("/{id}")
-    public ResponseEntity<Void> delete(@PathVariable Long id) {
-
-        if (userService.findById(id).isEmpty()) {
-            return ResponseEntity.notFound().build();
-        }
-
+    @ResponseStatus(HttpStatus.NO_CONTENT)
+    public void delete(@PathVariable Long id) {
         userService.deleteById(id);
-
-        return ResponseEntity.noContent().build();
     }
 
-    private UserResponseDTO toResponseDTO(User user) {
+    private User save(User u, UserRequestDTO r) {
+        if (u.getId() != null
+                && u.getId().equals(tenant.user().getId())
+                && (!r.getActive()
+                        || !u.getRole().getId().equals(r.getRoleId())
+                        || !u.getEmail().equalsIgnoreCase(r.getEmail())))
+            throw TenantErrors.invalid("Cannot change your own account access or email");
+        u.setFirstName(r.getFirstName());
+        u.setLastName(r.getLastName());
+        u.setEmail(r.getEmail().strip().toLowerCase(java.util.Locale.ROOT));
+        u.setActive(r.getActive());
+        if (r.getPassword() != null && !r.getPassword().isBlank()) {
+            if (r.getPassword().length() < 12
+                    || r.getPassword().getBytes(java.nio.charset.StandardCharsets.UTF_8).length
+                            > 72)
+                throw TenantErrors.invalid(
+                        "Password must have at least 12 characters and at most 72 UTF-8 bytes");
+            u.setPasswordHash(encoder.encode(r.getPassword()));
+        } else if (u.getId() == null) throw TenantErrors.invalid("Password required");
+        Company c = new Company();
+        c.setId(r.getCompanyId());
+        u.setCompany(c);
+        Department d = new Department();
+        d.setId(r.getDepartmentId());
+        u.setDepartment(d);
+        Role role = new Role();
+        role.setId(r.getRoleId());
+        u.setRole(role);
+        return userService.save(u);
+    }
 
-        UserResponseDTO response = new UserResponseDTO();
-
-        response.setId(user.getId());
-        response.setFirstName(user.getFirstName());
-        response.setLastName(user.getLastName());
-        response.setEmail(user.getEmail());
-        response.setActive(user.getActive());
-        response.setCreatedAt(user.getCreatedAt());
-
-        return response;
+    private UserResponseDTO dto(User u) {
+        UserResponseDTO r = new UserResponseDTO();
+        r.setId(u.getId());
+        r.setFirstName(u.getFirstName());
+        r.setLastName(u.getLastName());
+        r.setEmail(u.getEmail());
+        r.setActive(u.getActive());
+        r.setCreatedAt(u.getCreatedAt());
+        r.setCompanyId(u.getCompany().getId());
+        r.setDepartmentId(u.getDepartment().getId());
+        r.setRoleId(u.getRole().getId());
+        return r;
     }
 }

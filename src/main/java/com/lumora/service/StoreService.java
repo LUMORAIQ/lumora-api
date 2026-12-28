@@ -1,34 +1,45 @@
 package com.lumora.service;
 
 import com.lumora.entity.Store;
-import com.lumora.repository.StoreRepository;
+import com.lumora.repository.*;
+import com.lumora.security.TenantContext;
+
+import lombok.RequiredArgsConstructor;
+
 import org.springframework.stereotype.Service;
+import org.springframework.transaction.annotation.Transactional;
 
 import java.util.List;
 import java.util.Optional;
 
 @Service
+@RequiredArgsConstructor
+@Transactional
 public class StoreService {
+    private final StoreRepository repository;
+    private final TenantContext tenant;
+    private final CompanyRepository companies;
 
-    private final StoreRepository storeRepository;
-
-    public StoreService(StoreRepository storeRepository) {
-        this.storeRepository = storeRepository;
-    }
-
+    @Transactional(readOnly = true)
     public List<Store> findAll() {
-        return storeRepository.findAll();
+        return repository.findAllByCompany_Id(tenant.companyId());
     }
 
+    @Transactional(readOnly = true)
     public Optional<Store> findById(Long id) {
-        return storeRepository.findById(id);
+        return repository.findByIdAndCompany_Id(id, tenant.companyId());
     }
 
-    public Store save(Store store) {
-        return storeRepository.save(store);
+    public Store save(Store entity) {
+        if (entity.getId() != null && findById(entity.getId()).isEmpty())
+            throw TenantErrors.missing();
+        tenant.requireCompany(entity.getCompany().getId());
+        entity.setCompany(companies.findById(tenant.companyId()).orElseThrow());
+        return repository.save(entity);
     }
 
     public void deleteById(Long id) {
-        storeRepository.deleteById(id);
+        if (findById(id).isEmpty()) throw TenantErrors.missing();
+        repository.deleteById(id);
     }
 }

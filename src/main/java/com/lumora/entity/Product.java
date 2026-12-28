@@ -1,6 +1,7 @@
 package com.lumora.entity;
 
 import jakarta.persistence.*;
+
 import lombok.Getter;
 import lombok.Setter;
 
@@ -10,7 +11,9 @@ import java.util.ArrayList;
 import java.util.List;
 
 @Entity
-@Table(name = "products")
+@Table(
+        name = "products",
+        uniqueConstraints = @UniqueConstraint(columnNames = {"company_id", "sku"}))
 @Getter
 @Setter
 public class Product {
@@ -19,7 +22,7 @@ public class Product {
     @GeneratedValue(strategy = GenerationType.IDENTITY)
     private Long id;
 
-    @Column(nullable = false, unique = true, length = 50)
+    @Column(nullable = false, length = 50)
     private String sku;
 
     @Column(nullable = false, length = 150)
@@ -27,6 +30,9 @@ public class Product {
 
     @Column(length = 500)
     private String description;
+
+    @Column(length = 100)
+    private String category;
 
     @Column(nullable = false)
     private BigDecimal unitPrice;

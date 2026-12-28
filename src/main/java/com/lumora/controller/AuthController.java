@@ -3,6 +3,7 @@ package com.lumora.controller;
 import com.lumora.dto.LoginRequestDTO;
 import com.lumora.dto.LoginResponseDTO;
 import com.lumora.service.AuthService;
+
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -18,10 +19,8 @@ public class AuthController {
 
     @PostMapping("/login")
     public ResponseEntity<LoginResponseDTO> login(
-            @RequestBody LoginRequestDTO request) {
+            @jakarta.validation.Valid @RequestBody LoginRequestDTO request) {
 
-        return ResponseEntity.ok(
-                authService.login(request)
-        );
+        return ResponseEntity.ok(authService.login(request));
     }
 }

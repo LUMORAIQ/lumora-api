@@ -1,5 +1,7 @@
 package com.lumora.dto;
 
+import jakarta.validation.constraints.*;
+
 import lombok.Getter;
 import lombok.Setter;
 
@@ -7,8 +9,15 @@ import lombok.Setter;
 @Setter
 public class RoleRequestDTO {
 
+    @NotBlank
+    @Size(max = 100)
     private String name;
+
+    @Size(max = 255)
     private String description;
+
+    @Size(max = 100)
     private String permissions;
-    private Boolean active;
+
+    @NotNull private Boolean active;
 }

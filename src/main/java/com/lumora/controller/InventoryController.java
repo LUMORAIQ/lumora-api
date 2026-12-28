@@ -3,9 +3,8 @@ package com.lumora.controller;
 import com.lumora.dto.InventoryRequestDTO;
 import com.lumora.dto.InventoryResponseDTO;
 import com.lumora.entity.Inventory;
-import com.lumora.entity.Product;
-import com.lumora.entity.Store;
 import com.lumora.service.InventoryService;
+
 import org.springframework.http.ResponseEntity;
 import org.springframework.web.bind.annotation.*;
 
@@ -24,84 +23,71 @@ public class InventoryController {
 
     @GetMapping
     public ResponseEntity<List<InventoryResponseDTO>> findAll() {
-        List<InventoryResponseDTO> response = inventoryService.findAll()
-                .stream()
-                .map(this::toResponseDTO)
-                .toList();
+        List<InventoryResponseDTO> response =
+                inventoryService.findAll().stream().map(this::toResponseDTO).toList();
 
         return ResponseEntity.ok(response);
     }
 
     @GetMapping("/{id}")
     public ResponseEntity<InventoryResponseDTO> findById(@PathVariable Long id) {
-        return inventoryService.findById(id)
+        return inventoryService
+                .findById(id)
                 .map(inventory -> ResponseEntity.ok(toResponseDTO(inventory)))
                 .orElse(ResponseEntity.notFound().build());
     }
 
     @PostMapping
     public ResponseEntity<InventoryResponseDTO> create(
-            @RequestBody InventoryRequestDTO request) {
+            @jakarta.validation.Valid @RequestBody InventoryRequestDTO request) {
 
-        Inventory inventory = new Inventory();
-
-        inventory.setQuantity(request.getQuantity());
-        inventory.setMinimumStock(request.getMinimumStock());
-        inventory.setMaximumStock(request.getMaximumStock());
-        inventory.setStatus(request.getStatus());
-        inventory.setUpdatedAt(LocalDateTime.now());
-
-        Store store = new Store();
-        store.setId(request.getStoreId());
-        inventory.setStore(store);
-
-        Product product = new Product();
-        product.setId(request.getProductId());
-        inventory.setProduct(product);
-
-        return ResponseEntity.ok(
-                toResponseDTO(inventoryService.save(inventory))
-        );
+        return ResponseEntity.ok(toResponseDTO(inventoryService.save(null, request)));
     }
 
     @PutMapping("/{id}")
     public ResponseEntity<InventoryResponseDTO> update(
             @PathVariable Long id,
-            @RequestBody InventoryRequestDTO request) {
-
-        return inventoryService.findById(id)
-                .map(inventory -> {
-
-                    inventory.setQuantity(request.getQuantity());
-                    inventory.setMinimumStock(request.getMinimumStock());
-                    inventory.setMaximumStock(request.getMaximumStock());
-                    inventory.setStatus(request.getStatus());
-                    inventory.setUpdatedAt(LocalDateTime.now());
-
-                    Store store = new Store();
-                    store.setId(request.getStoreId());
-                    inventory.setStore(store);
-
-                    Product product = new Product();
-                    product.setId(request.getProductId());
-                    inventory.setProduct(product);
-
-                    return ResponseEntity.ok(
-                            toResponseDTO(inventoryService.save(inventory))
-                    );
-                })
-                .orElse(ResponseEntity.notFound().build());
+            @jakarta.validation.Valid @RequestBody InventoryRequestDTO request) {
+        return ResponseEntity.ok(toResponseDTO(inventoryService.save(id, request)));
     }
+
+    @GetMapping("/movements")
+    public List<MovementResponse> history() {
+        return inventoryService.history().stream()
+                .map(
+                        m ->
+                                new MovementResponse(
+                                        m.getId(),
+                                        m.getInventoryId(),
+                                        m.getStore(),
+                                        m.getProduct(),
+                                        m.getPreviousQuantity(),
+                                        m.getCurrentQuantity(),
+                                        m.getDelta(),
+                                        m.getMovementType(),
+                                        m.getReason(),
+                                        m.getActor(),
+                                        m.getOccurredAt()))
+                .toList();
+    }
+
+    public record MovementResponse(
+            Long id,
+            Long inventoryId,
+            String store,
+            String product,
+            int previousQuantity,
+            int currentQuantity,
+            int delta,
+            String movementType,
+            String reason,
+            String actor,
+            LocalDateTime occurredAt) {}
 
     @DeleteMapping("/{id}")
     public ResponseEntity<Void> delete(@PathVariable Long id) {
-
-        return inventoryService.findById(id)
-                .map(inventory -> {
-                    inventoryService.deleteById(id);
-                    return ResponseEntity.noContent().<Void>build();
-                })
-                .orElse(ResponseEntity.notFound().build());
+        inventoryService.deleteById(id);
+        return ResponseEntity.noContent().build();
     }
 
     private InventoryResponseDTO toResponseDTO(Inventory inventory) {

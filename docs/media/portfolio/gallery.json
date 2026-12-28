@@ -1,0 +1,99 @@
+{
+  "project": "LUMORA IQ",
+  "aspectRatio": "16:9",
+  "width": 1600,
+  "height": 900,
+  "cover": "01-decision-intelligence.jpg",
+  "slides": [
+    {
+      "image": "01-decision-intelligence.jpg",
+      "title": {
+        "en": "Decision intelligence",
+        "es": "Inteligencia de decisiones"
+      },
+      "description": {
+        "en": "Executive KPIs and retail performance from actual demo data.",
+        "es": "Indicadores ejecutivos y rendimiento comercial calculados con datos de demostración."
+      },
+      "alt": {
+        "en": "LUMORA IQ — Decision intelligence: genuine application screenshot in a presentation frame",
+        "es": "LUMORA IQ — Inteligencia de decisiones: captura real de la aplicación en marco de presentación"
+      }
+    },
+    {
+      "image": "02-executive-report.jpg",
+      "title": {
+        "en": "Executive reporting",
+        "es": "Informes ejecutivos"
+      },
+      "description": {
+        "en": "Period comparisons, rule-based recommendations and report export.",
+        "es": "Comparaciones por periodo, recomendaciones basadas en reglas y exportación."
+      },
+      "alt": {
+        "en": "LUMORA IQ — Executive reporting: genuine application screenshot in a presentation frame",
+        "es": "LUMORA IQ — Informes ejecutivos: captura real de la aplicación en marco de presentación"
+      }
+    },
+    {
+      "image": "03-sales-operations.jpg",
+      "title": {
+        "en": "Sales operations",
+        "es": "Operaciones de venta"
+      },
+      "description": {
+        "en": "Transactional sales management and validated CSV import.",
+        "es": "Gestión transaccional de ventas e importación CSV validada."
+      },
+      "alt": {
+        "en": "LUMORA IQ — Sales operations: genuine application screenshot in a presentation frame",
+        "es": "LUMORA IQ — Operaciones de venta: captura real de la aplicación en marco de presentación"
+      }
+    },
+    {
+      "image": "04-inventory-intelligence.jpg",
+      "title": {
+        "en": "Inventory intelligence",
+        "es": "Inteligencia de inventario"
+      },
+      "description": {
+        "en": "Stock availability, thresholds and risk monitoring.",
+        "es": "Disponibilidad, umbrales y seguimiento de riesgos de stock."
+      },
+      "alt": {
+        "en": "LUMORA IQ — Inventory intelligence: genuine application screenshot in a presentation frame",
+        "es": "LUMORA IQ — Inteligencia de inventario: captura real de la aplicación en marco de presentación"
+      }
+    },
+    {
+      "image": "05-data-governance.jpg",
+      "title": {
+        "en": "Data governance",
+        "es": "Gobernanza de datos"
+      },
+      "description": {
+        "en": "Traceable inventory adjustments with before/after quantities and responsible users.",
+        "es": "Ajustes trazables con cantidades anteriores, posteriores y usuarios responsables."
+      },
+      "alt": {
+        "en": "LUMORA IQ — Data governance: genuine application screenshot in a presentation frame",
+        "es": "LUMORA IQ — Gobernanza de datos: captura real de la aplicación en marco de presentación"
+      }
+    },
+    {
+      "image": "06-responsive-workspace.jpg",
+      "title": {
+        "en": "Anywhere access",
+        "es": "Acceso multidispositivo"
+      },
+      "description": {
+        "en": "A responsive Angular workspace on desktop and mobile.",
+        "es": "Espacio de trabajo Angular adaptable a escritorio y móvil."
+      },
+      "alt": {
+        "en": "LUMORA IQ — Anywhere access: genuine application screenshot in a presentation frame",
+        "es": "LUMORA IQ — Acceso multidispositivo: captura real de la aplicación en marco de presentación"
+      }
+    }
+  ]
+}

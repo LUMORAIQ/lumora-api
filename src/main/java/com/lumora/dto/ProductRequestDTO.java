@@ -1,5 +1,7 @@
 package com.lumora.dto;
 
+import jakarta.validation.constraints.*;
+
 import lombok.Getter;
 import lombok.Setter;
 
@@ -9,11 +11,26 @@ import java.math.BigDecimal;
 @Setter
 public class ProductRequestDTO {
 
+    @NotBlank
+    @Size(max = 50)
     private String sku;
+
+    @NotBlank
+    @Size(max = 150)
     private String name;
+
+    @Size(max = 500)
     private String description;
-    private BigDecimal unitPrice;
+
+    @Size(max = 100)
+    private String category;
+
+    @NotNull @PositiveOrZero private BigDecimal unitPrice;
+
+    @NotBlank
+    @Size(max = 50)
     private String status;
-    private Long companyId;
-    private Long supplierId;
+
+    @NotNull @Positive private Long companyId;
+    @NotNull @Positive private Long supplierId;
 }
