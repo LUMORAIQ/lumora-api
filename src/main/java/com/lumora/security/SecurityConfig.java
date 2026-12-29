@@ -35,6 +35,7 @@ public class SecurityConfig {
                                                 "/login",
                                                 "/dashboard",
                                                 "/reports",
+                                                "/lumus",
                                                 "/targets",
                                                 "/sales",
                                                 "/products",
@@ -54,6 +55,8 @@ public class SecurityConfig {
                                                 "/swagger-ui/**",
                                                 "/swagger-ui.html")
                                         .permitAll()
+                                        .requestMatchers("/api/lumus/**")
+                                        .hasAnyRole("ADMIN", "MANAGER", "VIEWER")
                                         .requestMatchers(HttpMethod.GET, "/api/users/**")
                                         .hasRole("ADMIN")
                                         .requestMatchers(HttpMethod.GET, "/api/**")

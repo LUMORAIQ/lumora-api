@@ -279,4 +279,36 @@ class LumoraApiApplicationTests {
                         .asText());
         assertEquals(204, send("DELETE", "/products/" + productId, token, null).statusCode());
     }
+
+    @Test
+    void lumusUsesOwnCompanyAndPrivateExecutivePreferences() throws Exception {
+        assertEquals(401, send("GET", "/lumus", null, null).statusCode());
+        var admin = login("demo@lumora.local").get("token").asText();
+        var viewer = login("viewer@lumora.local").get("token").asText();
+        var other = login("other@lumora.local").get("token").asText();
+        var initial = read(send("GET", "/lumus", admin, null));
+        assertEquals("RULES", initial.get("mode").asText());
+        var profile = read(send("PUT", "/lumus/profile", viewer,
+                json.writeValueAsString(java.util.Map.of("priority", "INVENTORY", "risk", "CAUTIOUS", "strategy", "Prioridad privada de prueba"))));
+        assertEquals("INVENTORY", profile.get("priority").asText());
+        assertEquals("INVENTORY", read(send("GET", "/lumus", viewer, null)).get("profile").get("priority").asText());
+        assertFalse(read(send("GET", "/lumus", admin, null)).toString().contains("Prioridad privada de prueba"));
+        assertFalse(read(send("GET", "/lumus", other, null)).toString().contains("Prioridad privada de prueba"));
+        var end = LocalDate.now();
+        var question = json.writeValueAsString(java.util.Map.of(
+                "question", "¿Qué priorizarías hoy?", "from", end.minusDays(29).toString(), "to", end.toString()));
+        var answer = read(send("POST", "/lumus/ask", viewer, question));
+        assertEquals("RULES", answer.get("mode").asText());
+        assertTrue(answer.get("answer").asText().contains("prioridad de inventario"));
+        assertTrue(answer.get("evidence").size() >= 3);
+        assertFalse(read(send("POST", "/lumus/ask", other, question)).toString().contains("Prioridad privada de prueba"));
+        assertEquals(400, send("POST", "/lumus/ask", admin, "{}").statusCode());
+        assertEquals(400, send("PUT", "/lumus/profile", viewer, "{}").statusCode());
+        var unsupported = json.writeValueAsString(java.util.Map.of(
+                "question", "¿Cuál es el margen?", "from", end.minusDays(29).toString(), "to", end.toString()));
+        assertEquals("Datos insuficientes para esa decisión",
+                read(send("POST", "/lumus/ask", admin, unsupported)).get("title").asText());
+        assertEquals(200, send("PUT", "/lumus/profile", viewer,
+                json.writeValueAsString(java.util.Map.of("priority", "BALANCED", "risk", "BALANCED", "strategy", ""))).statusCode());
+    }
 }

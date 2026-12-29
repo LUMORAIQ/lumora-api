@@ -1,0 +1,111 @@
+<header class="page-header lumus-header">
+  <div>
+    <p class="eyebrow dark">DECISION INTELLIGENCE</p>
+    <h1>LUMUS <span class="header-divider">|</span> <span class="assistant-name">Copiloto ejecutivo</span></h1>
+    <p class="muted">Consulta tus indicadores y explora decisiones con el contexto de tu empresa.</p>
+  </div>
+  <a class="secondary" routerLink="/reports">Ver informe ejecutivo →</a>
+</header>
+@if (loading()) {
+  <div class="loading-panel"><span class="spinner"></span> Preparando el contexto ejecutivo…</div>
+}
+@if (error()) {
+  <p class="error" role="alert">{{ error() }} @if (!overview()) { <button class="link-button" (click)="load()">Reintentar</button> }</p>
+}
+@if (overview(); as o) {
+  <div class="lumus-grid">
+    <section class="assistant-panel" aria-label="Consultas a LUMUS">
+      <div class="assistant-intro">
+        <div class="assistant-symbol" aria-hidden="true"><span></span><i></i><b></b></div>
+        <div class="intro-copy">
+          <h2>Hola, {{ o.executive }}.</h2>
+          <p>Estoy aquí para ayudarte a interpretar los indicadores de {{ o.company }}. ¿Qué decisión quieres explorar?</p>
+        </div>
+        <span class="mode-status"><span class="status-point"></span>{{ o.localConfigured ? "Modelo local configurado" : "Modo guiado" }}</span>
+      </div>
+      <div class="context-bar">
+        <div><strong>Contexto de análisis</strong><small>Empresa autenticada · Solo lectura</small></div>
+        <label>Desde <input aria-label="Desde" type="date" [(ngModel)]="from" [disabled]="busy()"></label>
+        <label>Hasta <input aria-label="Hasta" type="date" [(ngModel)]="to" [disabled]="busy()"></label>
+      </div>
+      <div class="questions" [class.compact-prompts]="turns().length > 0">
+        @for (prompt of prompts; track prompt.title) {
+          <button type="button" class="prompt-card" (click)="ask(prompt.question)" [disabled]="busy()">
+            <div><strong>{{ prompt.title }}</strong><small>{{ prompt.caption }}</small></div><span aria-hidden="true">→</span>
+          </button>
+        }
+      </div>
+      <form class="compose" (ngSubmit)="ask()">
+        <label for="lumus-question">Pregunta a LUMUS</label>
+        <textarea id="lumus-question" name="question" [(ngModel)]="question" rows="2" maxlength="600" placeholder="Ej. ¿Qué riesgos debería atender antes de la próxima reunión?" [disabled]="busy()"></textarea>
+        <div class="compose-footer"><span>{{ question.length }}/600 · Las consultas no se guardan en la base de datos.</span><button class="primary" type="submit" [disabled]="busy() || !question.trim()">{{ busy() ? "Analizando…" : "Consultar" }} <span aria-hidden="true">↑</span></button></div>
+      </form>
+      @if (busy()) {
+        <div class="analysis-loading" role="status"><span class="spinner"></span> Consultando los datos autorizados de la empresa…</div>
+      }
+      <div class="conversation" aria-live="polite">
+        @for (turn of turns(); track $index) {
+          <article class="turn">
+            <div class="user-question"><span>Tú</span>{{ turn.question }}</div>
+            <div class="answer">
+              <div class="answer-meta"><span class="answer-brand">LUMUS</span><span class="answer-mode">{{ modeLabel(turn.answer.mode) }}</span><span class="answer-period">{{ turn.answer.period }}</span></div>
+              <h2>{{ turn.answer.title }}</h2>
+              <p class="answer-body">{{ turn.answer.answer }}</p>
+              @if (turn.answer.evidence.length) {
+                <h3>Datos que sustentan el análisis</h3>
+                <div class="evidence-grid">
+                  @for (e of turn.answer.evidence; track $index) {
+                    <div class="evidence"><small>{{ e.label }}</small><strong>{{ e.value }}</strong><span>{{ e.source }}</span></div>
+                  }
+                </div>
+              }
+              @if (turn.answer.actions.length) {
+                <h3>{{ turn.answer.mode === "LOCAL_MODEL" ? "Sugerencias complementarias (reglas)" : "Siguientes pasos sugeridos" }}</h3>
+                <ul class="action-list">
+                  @for (action of turn.answer.actions; track $index) { <li>{{ action }}</li> }
+                </ul>
+              }
+              <p class="answer-note">{{ turn.answer.limitation }}</p>
+            </div>
+          </article>
+        } @empty {
+          <p class="empty-note">Selecciona una pregunta o escribe la tuya. Las respuestas incluirán los indicadores disponibles y sugerencias accionables.</p>
+        }
+      </div>
+    </section>
+    <aside class="strategy-panel">
+      <div class="strategy-card">
+        <h2>Tu criterio de dirección</h2>
+        <p class="muted">LUMUS recuerda las preferencias que guardas. Puedes cambiarlas en cualquier momento.</p>
+        <form (ngSubmit)="save()">
+          <label for="priority">Prioridad estratégica</label>
+          <select id="priority" name="priority" [(ngModel)]="profile.priority" (ngModelChange)="saved.set(false)">
+            <option value="BALANCED">Equilibrio operativo</option>
+            <option value="GROWTH">Crecimiento comercial</option>
+            <option value="INVENTORY">Inventario y disponibilidad</option>
+            <option value="TARGET">Cumplimiento de objetivos</option>
+          </select>
+          <label for="risk">Enfoque ante el riesgo</label>
+          <select id="risk" name="risk" [(ngModel)]="profile.risk" (ngModelChange)="saved.set(false)">
+            <option value="CAUTIOUS">Prudente</option><option value="BALANCED">Equilibrado</option><option value="BOLD">Explorador</option>
+          </select>
+          <label for="strategy">Directriz del negocio</label>
+          <textarea id="strategy" name="strategy" rows="4" maxlength="500" [(ngModel)]="profile.strategy" (ngModelChange)="saved.set(false)" placeholder="Ej. Priorizar la disponibilidad de productos clave sin aumentar inventario innecesario."></textarea>
+          <small class="strategy-hint">Evita introducir información personal o confidencial innecesaria. El modelo local puede interpretar esta directriz; el modo guiado utiliza las prioridades y el nivel de riesgo.</small>
+          <button class="primary save-profile" type="submit" [disabled]="saving() || busy()">{{ saving() ? "Guardando…" : "Guardar preferencias" }}</button>
+          @if (saved()) { <p class="saved-state" role="status">✓ Preferencias guardadas para tu cuenta.</p> }
+          @if (profileError()) { <p class="error" role="alert">{{ profileError() }}</p> }
+        </form>
+      </div>
+      <div class="strategy-card privacy-card">
+        <div class="privacy-icon" aria-hidden="true">▣</div>
+        <h2>Privacidad por diseño</h2>
+        <p>Solo indicadores de tu empresa y tus preferencias explícitas. LUMUS no ejecuta operaciones ni comparte datos con APIs de IA externas.</p>
+        <div class="privacy-line"><span>Motor de reglas</span><strong>Disponible</strong></div>
+        <div class="privacy-line"><span>Ollama local</span><strong>{{ o.localConfigured ? "Configurado" : "Desactivado" }}</strong></div>
+        <div class="privacy-line"><span>Memoria</span><strong>Preferencias privadas</strong></div>
+        <small>El estado configurado no garantiza que el modelo esté disponible. La respuesta identifica el motor utilizado.</small>
+      </div>
+    </aside>
+  </div>
+}
