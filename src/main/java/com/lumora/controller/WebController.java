@@ -10,6 +10,7 @@ public class WebController {
         "/login",
         "/dashboard",
         "/reports",
+        "/lumus",
         "/targets",
         "/sales",
         "/products",

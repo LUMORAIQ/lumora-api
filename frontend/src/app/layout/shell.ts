@@ -53,7 +53,7 @@ import { DatePipe } from "@angular/common";
       </nav>
       <div class="sidebar-bottom">
         <span class="live-dot"></span> Conectado a LUMORA
-        <small>v0.1 · Portfolio</small>
+        <small>v0.2 · Portfolio</small>
       </div>
     </aside>
     <div class="main-shell">
@@ -110,6 +110,7 @@ export class Shell implements OnInit {
       label: "VISIÓN EJECUTIVA",
       links: [
         { path: "/dashboard", label: "Dashboard", icon: "◫" },
+        { path: "/lumus", label: "LUMUS · Copiloto", icon: "✦" },
         { path: "/reports", label: "Informe ejecutivo", icon: "▤" },
         { path: "/targets", label: "Objetivos KPI", icon: "◎" },
       ],

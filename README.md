@@ -5,7 +5,7 @@
 ![Angular](https://img.shields.io/badge/Angular-22-DD0031?logo=angular)
 ![PostgreSQL](https://img.shields.io/badge/PostgreSQL-17-336791?logo=postgresql)
 
-LUMORA is a multi-tenant retail decision-intelligence portfolio application by **Sonia Francella Rojas Castillo**. It connects a real Angular 22 web client to a Java 21 / Spring Boot 4.1 REST API. See [lumora-docs](https://github.com/LUMORAIQ/lumora-docs) for the architecture and product concept.
+LUMORA is a multi-tenant retail decision-intelligence portfolio application by **Sonia Francella Rojas Castillo**. It connects a real Angular 22 web client to a Java 21 / Spring Boot 4.1 REST API. Includes **LUMUS**, an executive copilot combining company-scoped evidence with explicitly saved decision priorities and optional local model inference. See the [project documentation](docs/README.md).
 
 <p align="center">
   <img src="docs/media/screenshots/02-dashboard.jpg" alt="LUMORA IQ · Retail decision intelligence — actual executive dashboard" width="100%">
@@ -14,9 +14,21 @@ LUMORA is a multi-tenant retail decision-intelligence portfolio application by *
 <p align="center">
   <a href="docs/media/README.md">Explore the application gallery</a> ·
   <a href="#run-the-local-demo-no-postgresql-required">Run the demo</a> ·
-  <a href="https://github.com/LUMORAIQ/lumora-docs">Architecture &amp; product docs</a> ·
+  <a href="docs/README.md">Architecture &amp; product docs</a> ·
   <a href="https://github.com/LUMORAIQ/lumora-api/actions/workflows/ci.yml">Continuous integration</a>
 </p>
+
+## LUMUS · Executive copilot
+
+Ask about sales, stock risks, store performance, or monthly goals. LUMUS uses the authenticated company's real indicators and the decision-maker's saved strategic priority and risk approach. Responses show evidence and suggested actions, with no business operations executed automatically.
+
+[![LUMUS executive workspace](docs/media/screenshots/10-lumus-copilot.jpg)](docs/media/screenshots/10-lumus-copilot.jpg)
+
+- **Guided mode:** fully functional Java rules engine; no model, external API or payment required.
+- **Optional local AI:** implemented Ollama loopback adapter; requires an independently installed local model. Responses are labeled by engine, with a transparent guided-mode fallback.
+- **Personal context:** explicit private preferences per account; not a claim that the system learns the CEO's behavior. No conversation persistence.
+
+[Local AI setup, architecture and limitations](docs/LUMUS.md).
 
 ## Product tour
 
@@ -30,7 +42,7 @@ LUMORA is a multi-tenant retail decision-intelligence portfolio application by *
   <a href="docs/media/portfolio/06-responsive-workspace.jpg"><img src="docs/media/portfolio/06-responsive-workspace.jpg" alt="LUMORA IQ responsive desktop and mobile experience" width="80%"></a>
 </p>
 
-All application screenshots are genuine captures of the locally running project with fictional demonstration data. The separate portfolio images use the same captures in sober corporate presentation cards; they are not mockups of unimplemented features. [View all nine screenshots and six presentation images](docs/media/README.md).
+All application screenshots are genuine captures of the locally running project with fictional demonstration data. The separate portfolio images use the same captures in sober corporate presentation cards; they are not mockups of unimplemented features. [View all application screenshots and presentation images](docs/media/README.md).
 
 ## Run the local demo (no PostgreSQL required)
 
@@ -122,10 +134,11 @@ lumora-api/
 │       ├── features/ # Auth, dashboard, records, sales, targets
 │       ├── app.ts
 │       └── routes.ts
+├── docs/            # Architecture, data model, audit, LUMUS and gallery
 └── .github/workflows/
 ```
 
-Project-level architectural and product documentation remains in the separate [lumora-docs](https://github.com/LUMORAIQ/lumora-docs) repository. Generated dependencies, build output and local secrets are not versioned.
+Product and technical documentation, architecture diagrams, data model, audit and gallery are consolidated in [docs/](docs/README.md). Generated dependencies, build output and local secrets are not versioned.
 
 ## Features
 - Dashboard: date/store filters, revenue, transaction count, average ticket, low/excess stock, period-over-period comparison, store ranking, monthly revenue goal, rule-based executive summary; export CSV and printable report.
@@ -137,7 +150,7 @@ Project-level architectural and product documentation remains in the separate [l
 - OpenAPI/Swagger, PostgreSQL, Maven / JUnit integration tests, Vitest CSV tests, Docker Compose and CI workflow.
 
 ## Important boundaries
-This is a portfolio MVP for retail decision intelligence, not a production POS or general accounting/ERP system. Monetary display is EUR; sales are gross revenue including tax (not margin), and inventory is loaded as independent snapshots, not decremented by imported historical transactions. Goals are company-level monthly revenue targets. Rule-based findings are explicitly **not generative AI**. HR, shrinkage, cost/margin analysis, ETL integrations, predictive AI, production observability and cloud hosting remain future modules. Production requires TLS, migrations reviewed against actual databases, backup/restore, rate limiting, audit logging, stronger session management and security review. Do not expose demo accounts on public infrastructure.
+This is a portfolio MVP for retail decision intelligence, not a production POS or general accounting/ERP system. Monetary display is EUR; sales are gross revenue including tax (not margin), and inventory is loaded as independent snapshots, not decremented by imported historical transactions. Goals are company-level monthly revenue targets. Rule-based findings are explicitly **not generative AI**. LUMUS has an opt-in local inference adapter, not a bundled model; real model validation is required on the owner's machine. HR, shrinkage, cost/margin analysis, ETL integrations, predictive AI, production observability and cloud hosting remain future modules. Production requires TLS, migrations reviewed against actual databases, backup/restore, rate limiting, audit logging, stronger session management and security review. Do not expose demo accounts on public infrastructure.
 
 ## Tests
 

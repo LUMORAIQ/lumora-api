@@ -34,6 +34,16 @@ public class User {
     @Column(nullable = false)
     private LocalDateTime createdAt;
 
+    // Private, explicitly saved executive preferences; never exposed in user lists.
+    @Column(length = 24)
+    private String lumusPriority;
+
+    @Column(length = 24)
+    private String lumusRisk;
+
+    @Column(length = 500)
+    private String lumusStrategy;
+
     @ManyToOne
     @JoinColumn(name = "company_id", nullable = false)
     private Company company;

@@ -21,6 +21,21 @@
       }
     },
     {
+      "image": "07-lumus-executive-copilot.jpg",
+      "title": {
+        "es": "LUMUS · Copiloto ejecutivo",
+        "en": "LUMUS · Executive copilot"
+      },
+      "description": {
+        "es": "Análisis guiado con indicadores de la empresa y preferencias privadas; adaptador opcional para IA local.",
+        "en": "Guided analysis with company indicators and private preferences; optional local AI adapter."
+      },
+      "alt": {
+        "es": "Captura auténtica de LUMUS en modo guiado, con datos ficticios de demostración.",
+        "en": "Genuine LUMUS guided mode screenshot using fictional demonstration data."
+      }
+    },
+    {
       "image": "02-executive-report.jpg",
       "title": {
         "en": "Executive reporting",

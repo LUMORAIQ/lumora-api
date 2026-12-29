@@ -5,6 +5,7 @@ import { Shell } from "./layout/shell";
 import { Dashboard } from "./features/dashboard/dashboard";
 import { Records } from "./features/records/records";
 import { Sales } from "./features/sales/sales";
+import { Lumus } from "./features/lumus/lumus";
 import { Targets } from "./features/targets/targets";
 export const routes: Routes = [
   { path: "login", component: Login },
@@ -15,6 +16,7 @@ export const routes: Routes = [
     children: [
       { path: "", pathMatch: "full", redirectTo: "dashboard" },
       { path: "dashboard", component: Dashboard },
+      { path: "lumus", component: Lumus },
       { path: "reports", component: Dashboard, data: { report: true } },
       { path: "sales", component: Sales },
       { path: "targets", component: Targets },

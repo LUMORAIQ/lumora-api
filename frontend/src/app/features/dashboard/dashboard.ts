@@ -39,6 +39,7 @@ import {
         </p>
       </div>
       <div class="header-actions">
+        <a class="secondary" routerLink="/lumus">Consultar a LUMUS ✦</a>
         <button class="secondary" (click)="exportData()" [disabled]="!data()">
           ↓ Exportar CSV
         </button>
