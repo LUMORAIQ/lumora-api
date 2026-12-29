@@ -289,7 +289,7 @@ class LumoraApiApplicationTests {
         var initial = read(send("GET", "/lumus", admin, null));
         assertEquals("RULES", initial.get("mode").asText());
         var profile = read(send("PUT", "/lumus/profile", viewer,
-                "{"priority":"INVENTORY","risk":"CAUTIOUS","strategy":"Prioridad privada de prueba"}"));
+                json.writeValueAsString(java.util.Map.of("priority", "INVENTORY", "risk", "CAUTIOUS", "strategy", "Prioridad privada de prueba"))));
         assertEquals("INVENTORY", profile.get("priority").asText());
         assertEquals("INVENTORY", read(send("GET", "/lumus", viewer, null)).get("profile").get("priority").asText());
         assertFalse(read(send("GET", "/lumus", admin, null)).toString().contains("Prioridad privada de prueba"));
@@ -309,6 +309,6 @@ class LumoraApiApplicationTests {
         assertEquals("Datos insuficientes para esa decisión",
                 read(send("POST", "/lumus/ask", admin, unsupported)).get("title").asText());
         assertEquals(200, send("PUT", "/lumus/profile", viewer,
-                "{"priority":"BALANCED","risk":"BALANCED","strategy":""}").statusCode());
+                json.writeValueAsString(java.util.Map.of("priority", "BALANCED", "risk", "BALANCED", "strategy", ""))).statusCode());
     }
 }
