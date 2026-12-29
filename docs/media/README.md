@@ -7,7 +7,8 @@ Actual Angular 22 application screens from the standalone Spring Boot demo (fict
 | Screen | Preview |
 |---|---|
 | Secure login | [![Login](screenshots/01-login.jpg)](screenshots/01-login.jpg) |
-| Executive dashboard | [![Dashboard](screenshots/02-dashboard.jpg)](screenshots/02-dashboard.jpg) |
+| Customizable executive dashboard | [![Dashboard](screenshots/02-dashboard.jpg)](screenshots/02-dashboard.jpg) |
+| [Dashboard customization](screenshots/13-dashboard-personalization.jpg) | [![Custom quadrants](screenshots/13-dashboard-personalization.jpg)](screenshots/13-dashboard-personalization.jpg) |
 | Executive report | [![Report](screenshots/03-executive-report.jpg)](screenshots/03-executive-report.jpg) |
 | Sales | [![Sales](screenshots/04-sales.jpg)](screenshots/04-sales.jpg) |
 | Inventory | [![Inventory](screenshots/05-inventory.jpg)](screenshots/05-inventory.jpg) |
@@ -17,11 +18,11 @@ Actual Angular 22 application screens from the standalone Spring Boot demo (fict
 
 ## LUMUS · Executive copilot
 
-Actual interaction with the new guided mode (not a generated-model response). The company data is fictional; executive preferences are saved to the demo account.
+Actual interaction with the new guided mode (not a generated-model response). The company data is fictional; individual executive preferences are saved to the demo account. Voice controls require compatible local browser/device support.
 
 [![LUMUS workspace](screenshots/10-lumus-copilot.jpg)](screenshots/10-lumus-copilot.jpg)
 
-[Evidence and recommendations](screenshots/11-lumus-evidence.jpg) · [Mobile copilot](screenshots/12-lumus-mobile.jpg) · [Local AI integration](../LUMUS.md)
+[Editable executive memory](screenshots/14-lumus-memory.jpg) · [Evidence and recommendations](screenshots/11-lumus-evidence.jpg) · [Mobile copilot](screenshots/12-lumus-mobile.jpg) · [Local AI integration](../LUMUS.md)
 
 ### Mobile experience
 
@@ -29,7 +30,7 @@ Actual interaction with the new guided mode (not a generated-model response). Th
 
 ## Portfolio presentation
 
-Seven consistent 1600 × 900 JPEGs in LUMORA’s own light, professional corporate style. Use in the NÉBULA project carousel in the listed order; any futuristic presentation effects belong to the surrounding NÉBULA interface, not the LUMORA application or its images.
+Eight consistent 1600 × 900 JPEGs in LUMORA’s own light, professional corporate style. Use in the NÉBULA project carousel in the listed order; any futuristic presentation effects belong to the surrounding NÉBULA interface, not the LUMORA application or its images.
 
 | Decision intelligence | Executive reports |
 |:---:|:---:|
@@ -40,5 +41,7 @@ Seven consistent 1600 × 900 JPEGs in LUMORA’s own light, professional corpora
 | [![Data governance](portfolio/05-data-governance.jpg)](portfolio/05-data-governance.jpg) | [![Responsive workspace](portfolio/06-responsive-workspace.jpg)](portfolio/06-responsive-workspace.jpg) |
 
 [![LUMUS portfolio presentation](portfolio/07-lumus-executive-copilot.jpg)](portfolio/07-lumus-executive-copilot.jpg)
+
+[![Customizable dashboard](portfolio/08-customizable-dashboard.jpg)](portfolio/08-customizable-dashboard.jpg)
 
 The [gallery manifest](portfolio/gallery.json) contains bilingual titles, descriptions and alt text. The portfolio card frames are presentation assets, not an alternative application UI. The visual asset set is independent of frontend source and never included in the application runtime.

@@ -9,7 +9,7 @@ LUMUS is the executive-facing assistant inside LUMORA IQ. It connects the curren
 | Guided analysis (default) | Java evaluates the actual company-scoped dashboard data, explains sales, inventory, stores and monthly objectives, and adapts recommendations to the saved structured priorities and risk approach. No model or internet connection is necessary after the application starts. |
 | Local model (optional) | An explicitly enabled loopback HTTP adapter sends bounded aggregate evidence and the executive's saved preferences to a locally installed Ollama model. The adapter returns the model response if available; otherwise it falls back to the guided analysis. |
 
-Every answer labels the engine that produced it. The guided mode is not generative AI and does not claim to learn or predict the executive's behavior. The free-text business directive is shown as context in guided mode; it is interpreted only by the optional model. LUMUS neither writes business records nor takes decisions on behalf of the executive.
+Every answer labels the engine that produced it. The guided mode is not generative AI and does not claim to learn or predict the executive's behavior. Free-text business directives are shown as context in guided mode; they are interpreted only by the optional model. LUMUS neither writes business records nor takes decisions on behalf of the executive.
 
 ## Run with a local model (same machine as Spring Boot)
 
@@ -33,10 +33,14 @@ The host adapter deliberately supports only `http://127.0.0.1:<port>/api/chat`, 
 - The company is resolved from the authenticated database account. Request bodies contain the question and period, never a company ID.
 - Data is drawn from the existing dashboard service: gross revenue and comparable prior period, transactions, average ticket, current stock exceptions, selected store aggregates, and monthly targets.
 - Local-model context is bounded to five store aggregates, eight stock exceptions, company-level metrics, and the authenticated executive's declared preferences. No individual transactions, emails, hashes, IDs or credentials are provided.
-- The user chooses their strategic priority, risk approach and free-text directorship guideline. Preferences persist in their own user record, can be changed or cleared, and are not returned in other user lists. They do not update company strategy for other people.
-- Only the current browser view retains up to ten question/answer pairs. Conversations are not persisted by LUMORA. External/local model service logging is controlled by its operator.
+- The user chooses their strategic priority, risk approach and up to 20 free-text directives (500 characters each, 5,000 characters in total). Preferences persist in their own user record, can be individually added, edited or deleted, and are not returned in other user lists. A legacy single directive is migrated on first save; a deleted list stays empty. They do not update company strategy for other people.
+- Only the current browser view retains up to ten question/answer pairs; the last four questions may accompany the current question to the optional local model. A new conversation clears the view. Conversations are not persisted by LUMORA. External/local model service logging is controlled by its operator.
 - The response provides relevant figures and rules-based next steps. Model text is advisory and may be incorrect; check numbers against the independently calculated evidence.
 - No margin, costs, HR, cash balance, shrinkage or predictive inputs are currently modeled. The default engine declines unsupported questions rather than inventing answers.
+
+## Voice and conversation
+
+The workspace offers quick questions, a text composer, temporary conversation history, optional dictation and read-aloud. Speech recognition starts only if the browser exposes on-device processing; a Spanish offline language pack and microphone permission may be needed. Read-aloud uses a Spanish voice marked local by the device. LUMORA never falls back to cloud speech recognition or a remote voice. Support varies by browser and operating system; typing always works.
 
 ## Architecture
 

@@ -1,0 +1,100 @@
+<section class="analytics-workspace" aria-label="Panel de análisis personalizable">
+  <div class="workspace-heading">
+    <div><h2>Panel de análisis</h2><p>Tu visión de negocio, en una sola página.</p></div>
+    <div class="workspace-actions">
+      @if (editing()) { <button class="secondary" (click)="reset()">Restablecer</button> }
+      <button [class.primary]="editing()" [class.secondary]="!editing()" (click)="editing.set(!editing())" [attr.aria-expanded]="editing()">{{ editing() ? "✓ Finalizar edición" : "⚙ Personalizar panel" }}</button>
+    </div>
+  </div>
+  @if (editing()) { <div class="editor-notice">Elige el indicador y la visualización de cada cuadrante. Arrastra desde el asa o utiliza las flechas para ordenar. Los cambios se guardan en este navegador para tu cuenta.</div> }
+  @if (storageWarning()) { <p class="editor-notice" role="status">{{ storageWarning() }}</p> }
+  <div class="quadrants">
+    @for (w of widgets(); track w.id; let i = $index) {
+      <article class="card widget" [class.editing]="editing()" (dragover)="editing() && $event.preventDefault()" (drop)="drop($event,w.id)">
+        <div class="widget-heading">
+          <div><h2>{{ w.chart === "map" ? "Mapa de rendimiento" : options[w.topic].label }}</h2><p>{{ w.chart === "map" ? "Ubicaciones conocidas · facturación bruta" : options[w.topic].detail }}</p></div>
+          <span class="chart-badge">{{ chartNames[w.chart] }}</span>
+        </div>
+        @if (editing()) {
+          <div class="widget-controls">
+            <label>Indicador<select [attr.aria-label]="'Indicador cuadrante ' + (i+1)" [ngModel]="w.topic" (ngModelChange)="setTopic(w.id,$event)">@for(t of topics; track t.id){<option [value]="t.id">{{ t.label }}</option>}</select></label>
+            <label>Gráfico<select [attr.aria-label]="'Gráfico cuadrante ' + (i+1)" [ngModel]="w.chart" (ngModelChange)="setChart(w.id,$event)">@for(c of options[w.topic].choices; track c){<option [value]="c">{{ chartNames[c] }}</option>}</select></label>
+            <div class="reorder">
+              <button type="button" class="move-button" [disabled]="i===0" (click)="move(w.id,-1)" [attr.aria-label]="'Subir cuadrante ' + (i+1)">↑</button>
+              <button type="button" class="move-button" [disabled]="i===widgets().length-1" (click)="move(w.id,1)" [attr.aria-label]="'Bajar cuadrante ' + (i+1)">↓</button>
+              <span class="drag-handle" draggable="true" (dragstart)="dragStart($event,w.id)" (dragend)="dragId=null" title="Arrastrar cuadrante" aria-hidden="true">⠿</span>
+            </div>
+          </div>
+        }
+        @let rows = series(w.topic);
+        @if (w.chart === "map") {
+          @if (points().length) {
+            <div class="map-frame">
+              <svg viewBox="0 0 500 205" role="img" aria-label="Mapa esquemático de las ubicaciones aproximadas por ciudad, norte de España">
+                <rect x="0" y="0" width="500" height="205" rx="9" fill="#edf5fa"/>
+                @for (lon of [-6,-5,-4,-3];track lon) {
+                  <line [attr.x1]="mapX(lon)" y1="17" [attr.x2]="mapX(lon)" y2="177" class="map-grid"/>
+                  <text [attr.x]="mapX(lon)" y="192" class="map-coordinate" text-anchor="middle">{{ -lon }}° O</text>
+                }
+                @for (lat of [43.2,43.4,43.6];track lat) {
+                  <line x1="30" [attr.y1]="mapY(lat)" x2="475" [attr.y2]="mapY(lat)" class="map-grid"/>
+                  <text x="7" [attr.y]="mapY(lat)+3" class="map-coordinate">{{ lat }}°</text>
+                }
+                <text x="485" y="19" text-anchor="end" class="map-north">↑ N</text>
+                @for (p of points();track p.id) {
+                  <g tabindex="0" role="button" [attr.aria-label]="p.city + ': ' + money(p.revenue)" (click)="select(w,{label:p.name,value:p.revenue,color:p.color})" (keydown.enter)="select(w,{label:p.name,value:p.revenue,color:p.color})" class="map-pin">
+                    <title>{{ p.name }} · {{ money(p.revenue) }}</title>
+                    <circle [attr.cx]="mapX(p.lon)" [attr.cy]="mapY(p.lat)" [attr.r]="mapRadius(p.revenue)+5" [attr.fill]="p.color" opacity=".14"/>
+                    <circle [attr.cx]="mapX(p.lon)" [attr.cy]="mapY(p.lat)" [attr.r]="mapRadius(p.revenue)" [attr.fill]="p.color" stroke="white" stroke-width="2"/>
+                    <text [attr.x]="mapX(p.lon)" [attr.y]="mapY(p.lat) + (p.city.toLowerCase() === 'torrelavega' ? mapRadius(p.revenue)+15 : -mapRadius(p.revenue)-8)" text-anchor="middle" class="map-city">{{ p.city }}</text>
+                  </g>
+                }
+              </svg>
+            </div>
+            <div class="map-legend"><span>● Tamaño según facturación</span><span>{{ points().length }} ubicaciones</span></div>
+          } @else { <div class="widget-empty">No hay ubicaciones conocidas para esta selección.</div> }
+          <small class="widget-note">Mapa de coordenadas urbanas aproximadas, sin cartografía externa. @if(unlocated()){ {{ unlocated() }} tiendas sin ubicación conocida. }</small>
+        } @else if (w.chart === "area" || w.chart === "line" || w.chart === "columns") {
+          @if (rows.length && total(rows)>0) {
+            <div class="trend-wrap">
+              <svg viewBox="0 0 500 192" role="img" [attr.aria-label]="options[w.topic].label + ', selecciona un punto para ver su valor'">
+                <defs><linearGradient [attr.id]="'area-'+w.id" x1="0" x2="0" y1="0" y2="1"><stop offset="0%" stop-color="#4788df" stop-opacity=".28"/><stop offset="100%" stop-color="#4788df" stop-opacity=".02"/></linearGradient></defs>
+                @for (fraction of [1,.75,.5,.25,0];track fraction) {
+                  <line x1="56" [attr.y1]="y(max(rows)*fraction,max(rows))" x2="476" [attr.y2]="y(max(rows)*fraction,max(rows))" class="trend-grid"/>
+                  <text x="49" [attr.y]="y(max(rows)*fraction,max(rows))+4" text-anchor="end" class="axis">{{ tick(w.topic,max(rows)*fraction) }}</text>
+                }
+                @if (w.chart==="area") { <path [attr.d]="area(rows)" [attr.fill]="'url(#area-'+w.id+')'"/> }
+                @if (w.chart==="line" || w.chart==="area") { <path [attr.d]="path(rows)" fill="none" stroke="#2464ce" stroke-width="2.5" stroke-linejoin="round" stroke-linecap="round"/> }
+                @for (p of rows;track $index;let j=$index) {
+                  @if (w.chart==="columns") { <rect [attr.x]="x(j,rows.length)-Math.min(11,170/rows.length)" [attr.y]="y(p.value,max(rows))" [attr.width]="Math.max(1,Math.min(22,340/rows.length))" [attr.height]="Math.max(1,158-y(p.value,max(rows)))" rx="2" fill="#3476d6"/> }
+                  @else if(rows.length<=32){<circle [attr.cx]="x(j,rows.length)" [attr.cy]="y(p.value,max(rows))" r="2.6" fill="#2464ce" stroke="white" stroke-width="1"/>}
+                  <rect [attr.x]="x(j,rows.length)-210/Math.max(1,rows.length)" y="12" [attr.width]="420/Math.max(1,rows.length)" height="150" fill="transparent" tabindex="0" role="button" [attr.aria-label]="p.label + ': ' + format(w.topic,p.value)" (click)="select(w,p)" (keydown.enter)="select(w,p)" class="hit-point"><title>{{p.label}} · {{format(w.topic,p.value)}}</title></rect>
+                }
+                @for (j of labels(rows);track j) {<text [attr.x]="x(j,rows.length)" y="181" text-anchor="middle" class="axis">{{dateLabel(rows[j].label)}}</text>}
+              </svg>
+            </div>
+            <div class="widget-total"><span>Total del periodo</span><strong>{{format(w.topic,total(rows))}}</strong></div>
+          } @else {<div class="widget-empty">No hay actividad en el periodo seleccionado.</div>}
+        } @else if (w.chart === "donut") {
+          @if (total(rows)>0) {
+            <div class="distribution"><div class="ring" [style.background]="donut(rows)" role="img" [attr.aria-label]="options[w.topic].label"><div><strong>{{ w.topic==="goal" ? num(goalPercent())+'%' : format(w.topic,total(rows)) }}</strong><small>{{ w.topic==="goal" ? "del objetivo" : w.topic==="stores" ? "Total ventas" : "Alertas" }}</small></div></div>
+              <div class="ring-legend">@for(p of rows;track $index){<button class="legend-row" (click)="select(w,p)"><i [style.background]="p.color"></i><span>{{p.label}}</span><strong>{{num(p.value/total(rows)*100)}}%</strong></button>}</div>
+            </div>
+          } @else {<div class="widget-empty">No hay valores para mostrar.</div>}
+        } @else if (w.chart === "bars") {
+          @if (rows.length) { <div class="ranking-bars">@for(p of rows;track $index){<button class="ranking-row" (click)="select(w,p)"><span>{{p.label}}</span><strong>{{format(w.topic,p.value)}}</strong><div><i [style.width.%]="p.value/max(rows)*100" [style.background]="p.color"></i></div></button>}</div> }
+          @else {<div class="widget-empty">No hay valores para mostrar.</div>}
+        } @else if (w.chart === "progress") {
+          @if(data().monthlyGoal !== null) {
+            <div class="goal-content"><div><span class="goal-kpi">{{num(goalPercent())}}%</span><small>del objetivo · {{data().targetPeriod}}</small></div>
+              <div class="goal-track"><i [style.width.%]="Math.min(100,goalPercent())"></i></div>
+              <div class="goal-values"><div><small>Facturado</small><strong>{{money(data().monthRevenue)}}</strong></div><div><small>Meta de empresa</small><strong>{{money(data().monthlyGoal!)}}</strong></div></div>
+              <div class="goal-gap">{{ goalPercent()>=100 ? "Objetivo alcanzado" : money(data().monthlyGoal! - data().monthRevenue) + " pendientes para la meta" }}</div>
+            </div>
+          } @else {<div class="widget-empty">No existe un objetivo para esta selección.</div>}
+        }
+        @if(details()[w.id];as selected) {<div class="widget-selection" role="status"><span>{{selected.label}} · <strong>{{format(w.topic,selected.value)}}</strong></span><button class="link-button" (click)="clearDetail(w.id)" aria-label="Cerrar detalle">×</button></div>}
+      </article>
+    }
+  </div>
+</section>

@@ -53,7 +53,7 @@ import { DatePipe } from "@angular/common";
       </nav>
       <div class="sidebar-bottom">
         <span class="live-dot"></span> Conectado a LUMORA
-        <small>v0.2 · Portfolio</small>
+        <small>v0.3 · Portfolio</small>
       </div>
     </aside>
     <div class="main-shell">

@@ -19,7 +19,8 @@
         <div class="assistant-symbol" aria-hidden="true"><span></span><i></i><b></b></div>
         <div class="intro-copy">
           <h2>Hola, {{ o.executive }}.</h2>
-          <p>Estoy aquí para ayudarte a interpretar los indicadores de {{ o.company }}. ¿Qué decisión quieres explorar?</p>
+          <p>Conozco los indicadores de {{ o.company }} y tu criterio de dirección. ¿Qué decisión quieres explorar?</p>
+        <div class="personal-context"><span>◎ {{ priorities[o.profile.priority] }}</span><span>{{ risks[o.profile.risk] }}</span><span>{{ o.profile.directives.length }} preferencias</span></div>
         </div>
         <span class="mode-status"><span class="status-point"></span>{{ o.localConfigured ? "Modelo local configurado" : "Modo guiado" }}</span>
       </div>
@@ -31,19 +32,24 @@
       <div class="questions" [class.compact-prompts]="turns().length > 0">
         @for (prompt of prompts; track prompt.title) {
           <button type="button" class="prompt-card" (click)="ask(prompt.question)" [disabled]="busy()">
-            <div><strong>{{ prompt.title }}</strong><small>{{ prompt.caption }}</small></div><span aria-hidden="true">→</span>
+            <span class="prompt-icon" aria-hidden="true">{{ prompt.icon }}</span><div class="prompt-copy"><strong>{{ prompt.title }}</strong><small>{{ prompt.caption }}</small></div><span aria-hidden="true">→</span>
           </button>
         }
       </div>
       <form class="compose" (ngSubmit)="ask()">
         <label for="lumus-question">Pregunta a LUMUS</label>
         <textarea id="lumus-question" name="question" [(ngModel)]="question" rows="2" maxlength="600" placeholder="Ej. ¿Qué riesgos debería atender antes de la próxima reunión?" [disabled]="busy()"></textarea>
-        <div class="compose-footer"><span>{{ question.length }}/600 · Las consultas no se guardan en la base de datos.</span><button class="primary" type="submit" [disabled]="busy() || !question.trim()">{{ busy() ? "Analizando…" : "Consultar" }} <span aria-hidden="true">↑</span></button></div>
+        <div class="compose-footer"><div class="compose-tools">
+          <button type="button" class="secondary voice-button" (click)="dictate()" [disabled]="busy()" [attr.aria-pressed]="listening()"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="17" height="17" aria-hidden="true"><rect x="9" y="2" width="6" height="13" rx="3"/><path d="M5 10v2a7 7 0 0 0 14 0v-2M12 19v3m-4 0h8"/></svg>{{ listening() ? "Detener" : "Dictar" }}</button>
+          <span>{{ question.length }}/600 · Conversación temporal</span>
+        </div><button class="primary" type="submit" [disabled]="busy() || listening() || !question.trim()">{{ busy() ? "Analizando…" : "Consultar" }} <span aria-hidden="true">↑</span></button></div>
+        @if (voiceStatus()) { <p class="voice-status" role="status">{{ voiceStatus() }}</p> }
       </form>
       @if (busy()) {
         <div class="analysis-loading" role="status"><span class="spinner"></span> Consultando los datos autorizados de la empresa…</div>
       }
       <div class="conversation" aria-live="polite">
+        @if (turns().length) { <div class="conversation-head"><strong>Conversación actual</strong><button class="link-button" (click)="clearConversation()" [disabled]="busy()">Nueva conversación</button></div> }
         @for (turn of turns(); track $index) {
           <article class="turn">
             <div class="user-question"><span>Tú</span>{{ turn.question }}</div>
@@ -66,6 +72,7 @@
                 </ul>
               }
               <p class="answer-note">{{ turn.answer.limitation }}</p>
+              <button type="button" class="secondary voice-button read-answer" (click)="speak(turn.answer)"><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="1.8" width="17" height="17" aria-hidden="true"><path d="M3 9v6h4l5 4V5L7 9H3m13 0a4 4 0 0 1 0 6m3-9a8 8 0 0 1 0 12"/></svg>{{ speaking() ? "Detener lectura" : "Escuchar análisis" }}</button>
             </div>
           </article>
         } @empty {
@@ -79,23 +86,41 @@
         <p class="muted">LUMUS recuerda las preferencias que guardas. Puedes cambiarlas en cualquier momento.</p>
         <form (ngSubmit)="save()">
           <label for="priority">Prioridad estratégica</label>
-          <select id="priority" name="priority" [(ngModel)]="profile.priority" (ngModelChange)="saved.set(false)">
+          <select id="priority" name="priority" [(ngModel)]="profile.priority" (ngModelChange)="saved.set('')">
             <option value="BALANCED">Equilibrio operativo</option>
             <option value="GROWTH">Crecimiento comercial</option>
             <option value="INVENTORY">Inventario y disponibilidad</option>
             <option value="TARGET">Cumplimiento de objetivos</option>
           </select>
           <label for="risk">Enfoque ante el riesgo</label>
-          <select id="risk" name="risk" [(ngModel)]="profile.risk" (ngModelChange)="saved.set(false)">
+          <select id="risk" name="risk" [(ngModel)]="profile.risk" (ngModelChange)="saved.set('')">
             <option value="CAUTIOUS">Prudente</option><option value="BALANCED">Equilibrado</option><option value="BOLD">Explorador</option>
           </select>
-          <label for="strategy">Directriz del negocio</label>
-          <textarea id="strategy" name="strategy" rows="4" maxlength="500" [(ngModel)]="profile.strategy" (ngModelChange)="saved.set(false)" placeholder="Ej. Priorizar la disponibilidad de productos clave sin aumentar inventario innecesario."></textarea>
-          <small class="strategy-hint">Evita introducir información personal o confidencial innecesaria. El modelo local puede interpretar esta directriz; el modo guiado utiliza las prioridades y el nivel de riesgo.</small>
-          <button class="primary save-profile" type="submit" [disabled]="saving() || busy()">{{ saving() ? "Guardando…" : "Guardar preferencias" }}</button>
-          @if (saved()) { <p class="saved-state" role="status">✓ Preferencias guardadas para tu cuenta.</p> }
-          @if (profileError()) { <p class="error" role="alert">{{ profileError() }}</p> }
+          <button class="secondary save-profile" type="submit" [disabled]="saving() || busy()">{{ saving() ? "Guardando…" : "Guardar criterio" }}</button>
         </form>
+        <div class="memory-section">
+          <div class="memory-heading"><div><h2>Memoria de dirección</h2><p>Directrices personales y objetivos</p></div><span class="memory-count">{{ profile.directives.length }}/{{ maxDirectives }}</span></div>
+          <div class="memory-meter" aria-hidden="true"><i [style.width.%]="profile.directives.length / maxDirectives * 100"></i></div>
+          <form (ngSubmit)="saveDirective()">
+            <label for="directive">{{ editingId ? "Editar preferencia" : "Añadir preferencia" }}</label>
+            <textarea id="directive" name="directive" rows="2" maxlength="500" [(ngModel)]="directiveDraft" [disabled]="saving() || (!editingId && profile.directives.length >= maxDirectives)" placeholder="Ej. Priorizar el crecimiento sin aumentar el exceso de inventario."></textarea>
+            <div class="memory-form-actions"><small>{{ directiveDraft.length }}/500</small>@if (editingId) { <button type="button" class="link-button" (click)="cancelEdit()">Cancelar</button> }<button class="primary" type="submit" [disabled]="saving() || busy() || !directiveDraft.trim() || (!editingId && profile.directives.length >= maxDirectives)">{{ editingId ? "Guardar cambios" : "+ Añadir" }}</button></div>
+          </form>
+          @if (saved()) { <p class="saved-state" role="status">✓ {{ saved() }}</p> }
+          @if (profileError()) { <p class="error" role="alert">{{ profileError() }}</p> }
+          <div class="directives" aria-label="Preferencias guardadas">
+            @for (d of profile.directives; track d.id) {
+              <article class="directive" [class.editing]="editingId === d.id">
+                <span class="directive-check" aria-hidden="true">✓</span><p>{{ d.text }}</p>
+                <div class="directive-actions">
+                  <button type="button" class="icon-action" title="Editar preferencia" [attr.aria-label]="'Editar preferencia: ' + d.text" (click)="editDirective(d)" [disabled]="saving() || busy()"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="m15 5 4 4M4 20l5-1 12-12-4-4L5 15z"/></svg></button>
+                  <button type="button" class="icon-action delete" title="Eliminar preferencia" [attr.aria-label]="'Eliminar preferencia: ' + d.text" (click)="removeDirective(d)" [disabled]="saving() || busy()"><svg viewBox="0 0 24 24" width="17" height="17" fill="none" stroke="currentColor" stroke-width="1.8" aria-hidden="true"><path d="M4 7h16M9 7V4h6v3m3 0-1 13H7L6 7m4 3v7m4-7v7"/></svg></button>
+                </div>
+              </article>
+            } @empty { <p class="memory-empty">Aún no has guardado directrices. Añade un objetivo o una forma de tomar decisiones.</p> }
+          </div>
+          <small class="strategy-hint">Máximo 20 preferencias y 5000 caracteres en total. El modo guiado aplica prioridad y riesgo; el modelo local puede interpretar las directrices y las últimas cuatro preguntas. Evita información confidencial innecesaria.</small>
+        </div>
       </div>
       <div class="strategy-card privacy-card">
         <div class="privacy-icon" aria-hidden="true">▣</div>

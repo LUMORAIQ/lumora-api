@@ -42,6 +42,7 @@ erDiagram
         string lumus_priority
         string lumus_risk
         string lumus_strategy
+        string lumus_directives
         boolean active
         datetime created_at
     }
@@ -302,4 +303,4 @@ Inventory movement IDs and labels are stored as historical snapshots; they are n
 
 
 
-LUMUS stores nullable private executive preferences on the authenticated user record. Existing users retain the default balanced approach until they choose preferences. No model or chat history is persisted by the application.
+LUMUS stores nullable private executive preferences on the authenticated user record. The bounded JSON list in `lumus_directives` contains stable IDs and directive text; the previous `lumus_strategy` column is retained for compatibility. Existing users retain the default balanced approach until they choose preferences. No model or chat history is persisted by the application.

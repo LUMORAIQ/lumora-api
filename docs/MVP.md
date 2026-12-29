@@ -64,3 +64,10 @@ The full-stack implementation is merged into main in lumora-api, with Angular un
 ## v0.2 copilot extension
 
 The [LUMUS module](LUMUS.md) adds an executive workspace, rules-based responses, saved per-account preferences and an optional loopback-only model adapter. The v0.1 scope above is historical.
+
+## v0.3 executive workspace refinement
+
+- Bounded private LUMUS memory: add, edit and delete up to 20 explicit directives per account.
+- Temporary conversation, local-only dictation and device voice playback where supported.
+- Four configurable analytics quadrants, chart choices, ordering, local per-account layout and offline demo-location map.
+- Fresh real application screenshots and portfolio gallery.

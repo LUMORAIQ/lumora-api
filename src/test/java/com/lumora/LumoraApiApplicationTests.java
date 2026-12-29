@@ -311,4 +311,33 @@ class LumoraApiApplicationTests {
         assertEquals(200, send("PUT", "/lumus/profile", viewer,
                 json.writeValueAsString(java.util.Map.of("priority", "BALANCED", "risk", "BALANCED", "strategy", ""))).statusCode());
     }
+    @Test
+    void lumusMemoryCanBeAddedEditedDeletedAndIsBounded() throws Exception {
+        var viewer = login("viewer@lumora.local").get("token").asText();
+        var admin = login("demo@lumora.local").get("token").asText();
+        var other = login("other@lumora.local").get("token").asText();
+        var entries = java.util.List.of(java.util.Map.of("id", "growth", "text", "Crecimiento privado"),
+                java.util.Map.of("id", "stock", "text", "Optimizar existencias"));
+        var body = new java.util.HashMap<String,Object>();
+        body.put("priority", "GROWTH"); body.put("risk", "CAUTIOUS"); body.put("directives", entries);
+        var saved = read(send("PUT", "/lumus/profile", viewer, json.writeValueAsString(body)));
+        assertEquals(2, saved.get("directives").size());
+        assertFalse(read(send("GET", "/lumus", admin, null)).toString().contains("Crecimiento privado"));
+        assertFalse(read(send("GET", "/lumus", other, null)).toString().contains("Crecimiento privado"));
+        body.put("directives", java.util.List.of(java.util.Map.of("id", "growth", "text", "Meta revisada")));
+        assertEquals(200, send("PUT", "/lumus/profile", viewer, json.writeValueAsString(body)).statusCode());
+        var persisted = read(send("GET", "/lumus", viewer, null)).get("profile").get("directives");
+        assertEquals(1, persisted.size()); assertEquals("Meta revisada", persisted.get(0).get("text").asText());
+        body.put("directives", java.util.stream.IntStream.range(0, 21).mapToObj(n ->
+                java.util.Map.of("id", "p" + n, "text", "Preferencia " + n)).toList());
+        assertEquals(400, send("PUT", "/lumus/profile", viewer, json.writeValueAsString(body)).statusCode());
+        body.put("directives", java.util.List.of(java.util.Map.of("id", "same", "text", "a"),
+                java.util.Map.of("id", "same", "text", "b")));
+        assertEquals(400, send("PUT", "/lumus/profile", viewer, json.writeValueAsString(body)).statusCode());
+        body.put("directives", java.util.List.of());
+        assertEquals(200, send("PUT", "/lumus/profile", viewer, json.writeValueAsString(body)).statusCode());
+        assertEquals(0, read(send("GET", "/lumus", viewer, null)).get("profile").get("directives").size());
+        assertEquals("", read(send("GET", "/lumus", viewer, null)).get("profile").get("strategy").asText());
+    }
+
 }

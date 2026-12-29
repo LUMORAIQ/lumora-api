@@ -27,12 +27,27 @@
         "en": "LUMUS · Executive copilot"
       },
       "description": {
-        "es": "Análisis guiado con indicadores de la empresa y preferencias privadas; adaptador opcional para IA local.",
-        "en": "Guided analysis with company indicators and private preferences; optional local AI adapter."
+        "es": "Análisis guiado, memoria privada editable y voz local opcional.",
+        "en": "Guided analysis, editable private memory and optional offline voice."
       },
       "alt": {
         "es": "Captura auténtica de LUMUS en modo guiado, con datos ficticios de demostración.",
         "en": "Genuine LUMUS guided mode screenshot using fictional demonstration data."
+      }
+    },
+    {
+      "image": "08-customizable-dashboard.jpg",
+      "title": {
+        "es": "Panel personalizable",
+        "en": "Customizable analytics"
+      },
+      "description": {
+        "es": "Cuadrantes configurables, visualizaciones interactivas y mapa local de ubicaciones.",
+        "en": "Configurable quadrants, interactive charts and offline location map."
+      },
+      "alt": {
+        "es": "Captura auténtica del panel de análisis en modo edición.",
+        "en": "Genuine screenshot of the analytics panel in edit mode."
       }
     },
     {

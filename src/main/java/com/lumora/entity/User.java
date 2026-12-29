@@ -44,6 +44,9 @@ public class User {
     @Column(length = 500)
     private String lumusStrategy;
 
+    @Column(length = 26000)
+    private String lumusDirectives;
+
     @ManyToOne
     @JoinColumn(name = "company_id", nullable = false)
     private Company company;

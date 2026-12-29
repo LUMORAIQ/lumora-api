@@ -57,3 +57,11 @@ The original MVP excludes generative AI, microservices, Kafka, Python ETL, cloud
 5. Add AI assistant with scoped evidence and provider choice, budget, token limits and user authorization; keep the rules-based report available offline.
 
 The owner explicitly approved merging both pull requests into `main` on 28 December 2026. The application and visual documentation were merged in lumora-api PR #1; updated technical documentation was merged in lumora-docs PR #1. Both merged trees were checked against their approved feature branch tips. The owner will complete the local acceptance review; this merge is not a production deployment.
+
+## v0.3 acceptance · Executive workspace refinement
+
+- Angular 22 production build and existing unit suite succeeded.
+- H2 demo HTTP acceptance: authenticated private memory, legacy compatibility, create/update/delete, maximum 20 directives, duplicate-ID rejection, independent account/tenant isolation and evidence-backed guided answers.
+- Browser acceptance against the running Spring Boot demo: sign-in, all existing operational screens, configurable quadrants and compatible chart choices, persisted reorder and reset, date filters, map marker interaction, editable memory across reload, guided analysis, new conversation and mobile viewport.
+- Gallery: fourteen real application screenshots, plus eight presentation cards derived from them.
+- Hardware-dependent microphone/voice and live Ollama inference require verification on the owner's machine. The offline map is a coordinate visualization of known demo cities, not street-level cartography. Dashboard layout is stored per account in the browser, separately from server-persisted executive preferences.

@@ -18,6 +18,12 @@ LUMORA is a multi-tenant retail decision-intelligence portfolio application by *
   <a href="https://github.com/LUMORAIQ/lumora-api/actions/workflows/ci.yml">Continuous integration</a>
 </p>
 
+## Personalizable executive dashboard
+
+Four configurable analytical quadrants: choose the indicator and its compatible visualization (area, line, columns, horizontal bars, doughnut, progress or location map), reorder the cards, and restore the original layout. Dashboard selections respect the date and store filters. The layout is remembered per account in the browser; it does not store business data. The offline map plots approximate city centres for the four supported demo locations, with sales-proportional markers; stores without a recognized location are identified as missing. It is not a street map or exact store geolocation.
+
+[![Dashboard configuration](docs/media/screenshots/13-dashboard-personalization.jpg)](docs/media/screenshots/13-dashboard-personalization.jpg)
+
 ## LUMUS · Executive copilot
 
 Ask about sales, stock risks, store performance, or monthly goals. LUMUS uses the authenticated company's real indicators and the decision-maker's saved strategic priority and risk approach. Responses show evidence and suggested actions, with no business operations executed automatically.
@@ -26,9 +32,10 @@ Ask about sales, stock risks, store performance, or monthly goals. LUMUS uses th
 
 - **Guided mode:** fully functional Java rules engine; no model, external API or payment required.
 - **Optional local AI:** implemented Ollama loopback adapter; requires an independently installed local model. Responses are labeled by engine, with a transparent guided-mode fallback.
-- **Personal context:** explicit private preferences per account; not a claim that the system learns the CEO's behavior. No conversation persistence.
+- **Personal context:** private strategy and risk, plus up to 20 individually editable/deletable directives (500 characters each, 5,000 total); the local model can interpret these and the last four questions. Guided mode applies structured priority and risk and displays directives. No learned executive behavior or persisted chat history.
+- **Voice controls:** optional local-only dictation and Spanish device voice reading, when the browser and installed language support them. Text remains available without voice; no cloud speech fallback.
 
-[Local AI setup, architecture and limitations](docs/LUMUS.md).
+[Memory editor screenshot](docs/media/screenshots/14-lumus-memory.jpg) · [Local AI setup, architecture and limitations](docs/LUMUS.md).
 
 ## Product tour
 

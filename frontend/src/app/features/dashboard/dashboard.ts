@@ -7,6 +7,7 @@ import {
   input,
 } from "@angular/core";
 import { RouterLink } from "@angular/router";
+import { DashboardCanvas } from "./dashboard-canvas";
 import {
   Api,
   Auth,
@@ -22,7 +23,7 @@ import {
 
 @Component({
   selector: "app-dashboard",
-  imports: [RouterLink],
+  imports: [RouterLink, DashboardCanvas],
   template: `
     <header class="page-header">
       <div>
@@ -131,6 +132,7 @@ import {
           </article>
         }
       </section>
+      @if (!report()) { <app-dashboard-canvas [data]="d" [stores]="stores()" /> } @else {
       <section class="dashboard-grid">
         <article class="card chart-card">
           <div class="card-heading">
@@ -230,6 +232,7 @@ import {
           <a routerLink="/targets" class="text-link">Gestionar objetivos →</a>
         </article>
       </section>
+      }
       <section class="dashboard-grid bottom-grid">
         <article class="card ranking">
           <div class="card-heading">

@@ -30,9 +30,19 @@ public class LumusService {
     }
 
     private Profile profile(User user) {
+        List<Directive> directives;
+        if (user.getLumusDirectives() == null) {
+            var legacy = Objects.toString(user.getLumusStrategy(), "").strip();
+            directives = legacy.isBlank() ? List.of() : List.of(new Directive("legacy", legacy));
+        } else {
+            var items = json.readTree(user.getLumusDirectives());
+            var result = new ArrayList<Directive>();
+            for (var item : items) result.add(new Directive(item.get("id").asText(), item.get("text").asText()));
+            directives = List.copyOf(result);
+        }
         return new Profile(user.getLumusPriority() == null ? Priority.BALANCED : Priority.valueOf(user.getLumusPriority()),
                 user.getLumusRisk() == null ? Risk.BALANCED : Risk.valueOf(user.getLumusRisk()),
-                Objects.toString(user.getLumusStrategy(), ""));
+                directives.isEmpty() ? "" : directives.getFirst().text(), directives);
     }
 
     @Transactional(readOnly = true)
@@ -46,7 +56,26 @@ public class LumusService {
         var user = tenant.user();
         user.setLumusPriority(profile.priority().name());
         user.setLumusRisk(profile.risk().name());
-        user.setLumusStrategy(profile.strategy().strip());
+        var directives = profile.directives();
+        if (directives == null) {
+            var legacy = Objects.toString(profile.strategy(), "").strip();
+            directives = profile.strategy() == null ? profile(user).directives() :
+                    legacy.isBlank() ? List.of() : List.of(new Directive("legacy", legacy));
+        }
+        var ids = new HashSet<String>();
+        var normalized = new ArrayList<Directive>();
+        int total = 0;
+        for (var directive : directives) {
+            var text = directive.text().strip();
+            total += text.length();
+            if (!ids.add(directive.id()) || text.isBlank())
+                throw TenantErrors.invalid("Cada directriz debe tener un identificador único y texto.");
+            normalized.add(new Directive(directive.id(), text));
+        }
+        if (normalized.size() > 20 || total > 5000)
+            throw TenantErrors.invalid("Máximo 20 directrices y 5000 caracteres en conjunto.");
+        user.setLumusDirectives(json.writeValueAsString(normalized));
+        user.setLumusStrategy(normalized.isEmpty() ? "" : normalized.getFirst().text());
         users.save(user);
         return profile(user);
     }
@@ -65,7 +94,9 @@ public class LumusService {
         context.put("stockAlerts", s.alerts().stream().limit(8).map(a -> Map.of("store", a.store(), "product", a.product(), "quantity", a.quantity(), "minimum", a.minimum(), "maximum", a.maximum(), "status", a.status())).toList());
         context.put("monthlyGoal", s.monthlyGoal());
         context.put("monthRevenue", s.monthRevenue());
-        context.put("executivePreferences", p);
+        context.put("executivePreferences", Map.of("priority", p.priority(), "risk", p.risk(),
+                "directives", p.directives().stream().map(Directive::text).toList()));
+        if (question.recentQuestions() != null) context.put("recentQuestions", question.recentQuestions());
         context.put("dataBoundary", "Gross revenue in EUR, current inventory snapshot; no costs, margin, HR, forecasts or cash balance.");
         var answer = model.answer(json.writeValueAsString(context), question.question());
         if (answer.isPresent()) return new Answer("LOCAL_MODEL", "Análisis de LUMUS", answer.get(), basic.actions(), basic.evidence(), basic.period(),
@@ -154,7 +185,9 @@ public class LumusService {
                 case BALANCED -> actions.add("Revisar el resultado con una métrica y un responsable.");
             }
         }
-        if (!p.strategy().isBlank()) limitation += " Directriz guardada: «" + p.strategy() + "». El modo guiado muestra esta directriz; solo el modelo local la interpreta libremente.";
+        if (!p.directives().isEmpty()) limitation += " Directrices guardadas (" + p.directives().size() + "): " +
+                String.join(" · ", p.directives().stream().map(d -> "«" + d.text() + "»").toList()) +
+                ". El modo guiado muestra estas directrices; solo el modelo local las interpreta libremente.";
         return new Answer("RULES", title, body, List.copyOf(actions), List.copyOf(evidence), period, limitation);
     }
 
